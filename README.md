@@ -1,93 +1,91 @@
-# SAE_S31
-
-
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
+## 1 Présentation
+Un client désire que nous créions et lancions un serveur qui gère un base de données contenant des jeux (échecs, go, bataille navale, ...). Le but du SAé n’est pas de définir de façon optimale cette base mais juste de s’en servir. On va donc simplement utiliser un tableau de jeux où un jeu est défini par
+```c
+typedef struct {
+    char nomJeu[25];
+    char* code; //NULL si le jeu n’a pas encore été téléchargé
+} jeu;
 ```
-cd existing_repo
-git remote add origin https://git.unistra.fr/simonhusser/sae_s31.git
-git branch -M main
-git push -uf origin main
+Un utilisateur peut demander au serveur un certain nombre d’opérations sur les jeux stockés dans la base de données. Chacune de ces opérations à un code (codeOP) et prend un certain temps (que pour simplifier nous considérons comme constant pour chaque opération).
+1. Tester si un jeu dont le nom est donné en paramètre est présent dans la base de données. Elle retournera -1 sur un échec, 0 en cas de succès. (Durée : instantané)
+2. Affiche la liste des jeux disponibles et téléchargés. Elle retournera -1 sur un échec, le nombre de jeux en cas de succès. (Durée : 1 seconde)
+3. Ajouter un jeu dans la base de données : le serveur va télécharger le jeu depuis l’adresse fournie directement. Il retournera retournera -1 sur un échec, sinon la taille en Mio du jeu téléchargé. (Durée : 10 secondes )
+4. Supprimer un jeu de la la base de données donné par son nom. Elle effacera le jeu et retournera -1 sur un échec, la taille du jeu en cas de succès. (Durée : 2 secondes )
+5. Simuler un combat : le serveur jouera contre lui-même le jeu dont le nom est donné en paramètre. Affichage du gagnant. Pas de retour (Durée : 20 secondes )
+6. Lancer un jeu : le serveur charge le jeu en mémoire et le lance en interaction avec un joueur. Affichage du gagnant. Pas de retour (Durée maximale : indéfinie )
+### 1.1 Définition d'une demande
+Pour simplifier, on s’inspire du format RISC qui impose que les opérations soient toutes de taille fixe et de même structure. On définit donc une demande d’opération sur un jeu par une structure
+```c
+typedef struct {
+    int codeOp; //Code de l’opération// 1 : test, 2 : ajout ...
+    char nomJeu[25];
+    char param[200]; // Adresse de téléchargement
+    int flag; // 0 par défaut : contiendra des informations sur la demande elle-même (vu plus tard)
+} demandeOperation;
 ```
+### 1.2 Exécution d'une demande
+Une fonction devra être définie et permettra de réaliser une demande passée en paramètre :
+```c
+int execute_demande(demandeOperation OP) {
+    switch(OP.codeOp) {
+        case 1: ...; // retour -1 sur un échec, 0 en cas de succès
+        case 2: ...; // retour -1 sur un échec, sinon le nombre de jeux téléchargés
+        case 3: ...; // retour -1 sur un échec, sinon la taille en kio du jeu téléchargé
+        case 4: ...
+        ...
+    }
+}
+```
+De façon évidente, on ne réalisera pas concrètement toutes les opérations :
+- Pour l’opération Ajouter :
+- - L’entrée dans la table est créée avec le nom du jeu
+- - On ne chargera pas le code réellement. On allouera simplement un nombre aléatoire (compris entre 1 et 1000) de caractères ’*’.
+- - Puis on simulera le temps de téléchargement en bloquant le serveur pendant la durée de l’opération (10 secondes).
+- Pour l’opération Simuler :
+- - On ne lancera pas réellement le code. On simulera simplement le chargement en copiant ce "code" dans un autre tableau "représentant" la mémoire
+- - Puis on simulera le temps de combat en bloquant le serveur 20 secondes. Il affichera alors soit "gJ1 ou J2 (au hasard).
+- Pour l’opération Lancer :
+- - On ne lancera pas réellement le code. On simulera simplement le chargement en copiant ce "code" dans un autre tableau "représentant" la mémoire de jeu.
+- - On simulera le temps de jeu en bloquant le serveur jusqu’à ce que l’utilisateur entre un caractère au clavier. Il affichera alors soit Serveur ou Joueur (au hasard).
+### 1.3 Exemple d'un programme principal
+Une première version (V0) de ce serveur va permettre d’initialiser et tester le service
+```c
+int main() { // Exemple avec une seule demande d'ajout
+    // Déclaration d'une demande :
+    demandeOperation DeO = {1, "Echec", "http:echecetmat.com", O};
+    // Exécution de l'opération :
+    int res = execute_demande(DeO);
+    // Affichage du résultat :
+    printf("Résultat : %d \n", res);
+}
+```
+Compléter ce programme pour qu’il réalise ces 6 opérations en séquentiel (i.e. l’une après l’autre).
+## 2 Un serveur "parallèle"
+Le client (acheteur de ce service) à une exigence assez forte → Le serveur doit pouvoir exécuter des
+opérations en parallèle tout en limitant la consommation de mémoire et en réduisant au maximum les
+temps d’exécution. Le client accepte de faire un développement incrémental et propose donc de tester
+3 versions différentes : monolithique, multi-serveur et distante.
+#### V1 : Version monolithique (le serveur contient le code de toutes les operation via la fonction void execute_demande(opération OP).
+- `V1.a` : Le serveur doit pouvoir lancer des opérations non bloquantes (flag == 0) en parallèle mais aussi être capable d’attendre la fin d’une opération bloquante (flag == 1). Par exemple, il pourrait lancer les 3 premières opérations en parallèle (mode non bloquante), puis lancer la 4ème en mode bloquante (attendre que le jeu soit chargé) et enfin lancer le combat ou le jeu en mode non bloquante :
+```c
+{1,"Echec","http:echecetmat.com",1},
+{3,"Go","http:goettic.com",1},
+{3,"Othello", "http:oterleau.com", 1},
+{5,"Echec", NULL, 0},
+{2,"Go",NULL, 0},
+{6,"Othello",NULL, 0}
+...
+```
+- `V1.b` : Le serveur est toujours issu d’un seul code mais intègre le partage de mémoire tout en maintenant la possibilité de parallélisation des exécutions.
+#### V2 : Version basée sur un ensemble de serveurs
+- `V2.a` : Chaque serveur est spécialisé dans une opération (un serveur CombatServ, un serveur Jeu-Serv...) avec des codes différents du coup : le serveur principal, qui ne contient plus le code correspondant aux opérations, devra lancer le serveur dédié à chaque exécution d’une pération en lui transférant les arguments de celle-ci dont le code du jeu si nécessaire
+- `V2.b` : Les serveurs dédiés sont toujours actifs : le serveur principal va juste leur transférer les arguments des opérations à exécuter.
+#### V3 : Version dans laquelle les exécutions des opérations se feront sur une ou plusieurs machines distantes
+Chacune de ces versions amène un certain nombre de questions auxquelles il va falloir répondre. À titre d’exemple et de manière non exhaustive :
+- `V1` : Comment faire pour que des demandes puisse s’exécuter en même temps ? Dans l’un des cas quelles sont les opérations que le serveur doit faire en mode bloquant et pourquoi ? Comment mettre en attente le serveur sur des opérations bloquantes ? Comment faire pour pouvoir exécuter toutes les opérations en parallèle en mode bloquant ou non bloquant ? ...
+- `V2` : Comment lancer les serveurs dédiés à la demande ? Comme leur transférer les arguments des opérations à exécuter ? ...
+- `V1 et V2` : Comment le serveur peut-il savoir quand un calcul non bloquant a pris fin ? Comment peut-il être sûr qu’il n’en reste plus en cours d’exécution à la fin ? ...
+- `V1 et V2` : Quelle est la meilleure version d’après vous ? ...
+- `V3` : Comment implanter le code distant ? Comme demander l’exécution distante ? Comment transférer les paramètres et le résultat ?
 
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://git.unistra.fr/simonhusser/sae_s31/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Dernière contrainte imposée par le client : l’application doit pouvoir être compilée en une seule commande et en plus, uniquement les fichiers mis à jour et ceux dépendant de ceux-ci doivent être compilés.
