@@ -1,8 +1,12 @@
 #include "bdd.h"
 
+//Déclaration des variables globales
+Jeu tabJeu[100];
+int nbJeux = 0;
+
 int chercheJeu(char* nomJeu) {
     for(int i = 0; i < nbJeux; i++) {
-        if(nomJeu==tabJeu[i].nomJeu) {
+        if(strcmp(nomJeu, tabJeu[i].nomJeu) == 0) {
             return 0;
         }
     }
