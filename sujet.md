@@ -38,15 +38,15 @@ int execute_demande(demandeOperation OP) {
 ```
 De façon évidente, on ne réalisera pas concrètement toutes les opérations :
 - Pour l’opération Ajouter :
-- - L’entrée dans la table est créée avec le nom du jeu
-- - On ne chargera pas le code réellement. On allouera simplement un nombre aléatoire (compris entre 1 et 1000) de caractères ’*’.
-- - Puis on simulera le temps de téléchargement en bloquant le serveur pendant la durée de l’opération (10 secondes).
+  - L’entrée dans la table est créée avec le nom du jeu
+  - On ne chargera pas le code réellement. On allouera simplement un nombre aléatoire (compris entre 1 et 1000) de caractères ’*’.
+  - Puis on simulera le temps de téléchargement en bloquant le serveur pendant la durée de l’opération (10 secondes).
 - Pour l’opération Simuler :
-- - On ne lancera pas réellement le code. On simulera simplement le chargement en copiant ce "code" dans un autre tableau "représentant" la mémoire
-- - Puis on simulera le temps de combat en bloquant le serveur 20 secondes. Il affichera alors soit "gJ1 ou J2 (au hasard).
+  - On ne lancera pas réellement le code. On simulera simplement le chargement en copiant ce "code" dans un autre tableau "représentant" la mémoire
+  - Puis on simulera le temps de combat en bloquant le serveur 20 secondes. Il affichera alors soit "gJ1 ou J2 (au hasard).
 - Pour l’opération Lancer :
-- - On ne lancera pas réellement le code. On simulera simplement le chargement en copiant ce "code" dans un autre tableau "représentant" la mémoire de jeu.
-- - On simulera le temps de jeu en bloquant le serveur jusqu’à ce que l’utilisateur entre un caractère au clavier. Il affichera alors soit Serveur ou Joueur (au hasard).
+  - On ne lancera pas réellement le code. On simulera simplement le chargement en copiant ce "code" dans un autre tableau "représentant" la mémoire de jeu.
+  - On simulera le temps de jeu en bloquant le serveur jusqu’à ce que l’utilisateur entre un caractère au clavier. Il affichera alors soit Serveur ou Joueur (au hasard).
 ### 1.3 Exemple d'un programme principal
 Une première version (V0) de ce serveur va permettre d’initialiser et tester le service
 ```c
