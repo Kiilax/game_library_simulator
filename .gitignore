@@ -1,0 +1,43 @@
+# Fichiers de build
+*.o
+*.a
+*.so
+*.exe
+*.out
+*.dll
+
+# Directories de build
+/build/
+bin/
+obj/
+
+# Fichiers de dépendances
+*.d
+
+# Fichiers de sauvegarde ou temporaires
+*~
+*.swp
+*.swo
+*.tmp
+*.log
+*.bak
+*.dSYM/
+
+# Fichiers générés par des outils comme Make
+Makefile.in
+configure
+config.log
+config.status
+
+# Fichiers générés par CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CMakeScripts/
+CTestTestfile.cmake
+cmake-build-debug/
+
+# Fichiers générés par l'IDE
+.vscode/
+.idea/
+

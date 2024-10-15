@@ -1,7 +1,12 @@
+#include <stdio.h>
+
 typedef struct {
     char nomJeu[25];
     char* code; //NULL si le jeu n’a pas encore été téléchargé
 } Jeu;
+
+Jeu tabJeu[100];
+int nbJeux = 0;
 
 typedef struct {
     int codeOp; //Code de l’opération// 1 : test, 2 : ajout ...
