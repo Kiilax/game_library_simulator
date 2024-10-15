@@ -11,14 +11,28 @@ int executeDemande(DemandeOperation demande) {
         return ajouterJeu(demande.nomJeu, demande.param);
     case SUPPR: // Supprime un jeu
         return supprimerJeu(demande.nomJeu);
+    case COMBAT: // Simule un combat
+        simulerCombat(demande.nomJeu);
+        return 0;
+    case LANCE: // Lance un jeu
+        lancerJeu(demande.nomJeu);
+        return 0;
     default:
         return -1;
     }
 }
 
 int main() {
-    DemandeOperation demande = {3, "Echec", "http://echecetmat.com", 0};  // Ajouter un jeu
-    int res = executeDemande(demande);  // Pas besoin de passer la base de données
-    printf("Résultat : %d\n", res);  // Afficher le résultat
+    DemandeOperation ajout = {3, "Echec", "http://echecetmat.com", 0};
+    DemandeOperation affiche = {2, "", "", 0};
+    DemandeOperation test = {1, "Echec", "http://echecetmat.com", 0};
+    DemandeOperation combat = {5, "Echec", "http://echecetmat.com", 0};
+    DemandeOperation lance = {6, "Echec", "http://echecetmat.com", 0};
+
+    printf("Taille : %d Mio\n", executeDemande(ajout));
+    executeDemande(affiche);
+    printf("Résultat du test : %d\n", executeDemande(test));
+    executeDemande(combat);
+    executeDemande(lance);
     return 0;
 }

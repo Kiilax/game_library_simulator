@@ -2,12 +2,17 @@
 #define BDD_H
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#include <unistd.h>
 
 #define EXISTE 1
 #define NBRE 2
 #define AJOUT 3
 #define SUPPR 4
+#define COMBAT 5
+#define LANCE 6
 
 typedef struct {
     char nomJeu[25];

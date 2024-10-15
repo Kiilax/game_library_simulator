@@ -43,7 +43,7 @@ De façon évidente, on ne réalisera pas concrètement toutes les opérations :
   - Puis on simulera le temps de téléchargement en bloquant le serveur pendant la durée de l’opération (10 secondes).
 - Pour l’opération Simuler :
   - On ne lancera pas réellement le code. On simulera simplement le chargement en copiant ce "code" dans un autre tableau "représentant" la mémoire
-  - Puis on simulera le temps de combat en bloquant le serveur 20 secondes. Il affichera alors soit "gJ1 ou J2 (au hasard).
+  - Puis on simulera le temps de combat en bloquant le serveur 20 secondes. Il affichera alors soit "J1 ou J2 (au hasard).
 - Pour l’opération Lancer :
   - On ne lancera pas réellement le code. On simulera simplement le chargement en copiant ce "code" dans un autre tableau "représentant" la mémoire de jeu.
   - On simulera le temps de jeu en bloquant le serveur jusqu’à ce que l’utilisateur entre un caractère au clavier. Il affichera alors soit Serveur ou Joueur (au hasard).

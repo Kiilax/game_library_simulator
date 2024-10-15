@@ -15,19 +15,80 @@ int chercheJeu(char* nomJeu) {
 
 int afficheNbJeuxTelecharges() {
     int nbJeuxTelecharges = 0;
+    sleep(1);
     for(int i = 0; i < nbJeux; i++) {
+        printf("Jeu n°%d : %s\n", i, tabJeu[i].nomJeu);
         if(tabJeu[i].code != NULL) {
             nbJeuxTelecharges++;
         }
     }
-    if(nbJeuxTelecharges == 0) return -1;
+    if(nbJeuxTelecharges == 0) {
+        printf("Aucun jeu disponible\n");
+        return -1;
+    }
     return nbJeuxTelecharges;
 }
 
 int ajouterJeu(char* nomJeu, char* adresse) {
+    if(nbJeux < 100) {
+        srand(time(NULL));
+        int taille = rand() % 1001;
+        strcpy(tabJeu[nbJeux].nomJeu, nomJeu); //Copie du nom du jeu
+        tabJeu[nbJeux].code = malloc(taille * sizeof(char)); //Allocation de la mémoire pour le code
+        nbJeux++;
+        printf("Téléchargement du jeu %s en cours...\n", nomJeu);
+        sleep(10); //Temps de téléchargement
+        return taille;
+    }
     return -1;
 }
 
 int supprimerJeu(char* nomJeu) {
+    for(int i = 0; i < nbJeux; i++) {
+        if(strcmp(nomJeu, tabJeu[i].nomJeu) == 0) {
+            sleep(2);
+            int taille = strlen(tabJeu[i].code);
+            free(tabJeu[i].code); //Libération de la mémoire
+            for(int j = i; j < nbJeux - 1; j++) {
+                tabJeu[j] = tabJeu[j + 1]; //Décalage des jeux
+            }
+            nbJeux--;
+            return taille;
+        }
+    }
     return -1;
+}
+
+void simulerCombat(char* nomJeu) {
+    for(int i = 0; i < nbJeux; i++) {
+        if(strcmp(nomJeu, tabJeu[i].nomJeu) == 0) {
+            printf("Combat en cours...\n");
+            sleep(20);
+            srand(time(NULL));
+            if(rand() % 2 == 0) {
+                printf("Joueur 1 gagne\n");
+            } else {
+                printf("Joueur 2 gagne\n");
+            }
+            return;
+        }
+    }
+    printf("Jeu non trouvé\n");
+}
+
+void lancerJeu(char* nomJeu) {
+    for(int i = 0; i < nbJeux; i++) {
+        if(strcmp(nomJeu, tabJeu[i].nomJeu) == 0) {
+            printf("Lancement du jeu %s\n", nomJeu);
+            scanf("%*c");
+            srand(time(NULL));
+            if(rand() % 2 == 0) {
+                printf("Joueur gagne\n");
+            } else {
+                printf("Serveur gagne\n");
+            }
+            return;
+        }
+    }
+    printf("Jeu non trouvé\n");
 }
