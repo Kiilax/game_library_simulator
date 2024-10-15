@@ -3,7 +3,7 @@
 ```bash
 $ make
 ```
-***Exécution*** : Pour lancer le serveur, taper :
+***Exécution*** : Pour lancer le programme, c'est `serveur` qui doit être exécuté :
 ```bash
 $ ./bin/serveur
 ```
@@ -28,3 +28,9 @@ Voilà le plan du projet actuellement :
 - `serveur.c` contient :
     - la fonction `executeDemande(DemandeOperation demande)`
     - la fonction `main()`
+## V1 :
+Tout reste à faire.
+## V2 :
+Tout reste à faire.
+## V3 :
+Tout reste à faire.
