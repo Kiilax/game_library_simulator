@@ -4,6 +4,11 @@
 #include <stdio.h>
 #include <string.h>
 
+#define EXISTE 1
+#define NBRE 2
+#define AJOUT 3
+#define SUPPR 4
+
 typedef struct {
     char nomJeu[25];
     char* code; //NULL si le jeu n’a pas encore été téléchargé

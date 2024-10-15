@@ -3,13 +3,13 @@
 int executeDemande(DemandeOperation demande) {
     switch (demande.codeOp)
     {
-    case 1: // Test si un jeu est présent
+    case EXISTE: // Test si un jeu est présent
         return chercheJeu(demande.nomJeu);
-    case 2: // Affiche le nombre de jeux téléchargés
+    case NBRE: // Affiche le nombre de jeux téléchargés
         return afficheNbJeuxTelecharges();
-    case 3: // Ajoute un jeu
+    case AJOUT: // Ajoute un jeu
         return ajouterJeu(demande.nomJeu, demande.param);
-    case 4: // Supprime un jeu
+    case SUPPR: // Supprime un jeu
         return supprimerJeu(demande.nomJeu);
     default:
         return -1;
