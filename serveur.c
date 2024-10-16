@@ -29,8 +29,9 @@ void executeDemande(DemandeOperation demande) {
             printf("Code d'opération inconnu\n");
             break;
         }
+        _exit(0);
     }
-    else {
+    else if(pid > 0) {
         if(demande.flag == 1) {
             wait(&status);
             if(!WIFEXITED(status)) {
@@ -38,22 +39,28 @@ void executeDemande(DemandeOperation demande) {
             }
         }
     }
+    else {
+        printf("Erreur lors de la création du processus fils\n");
+    }
 }
 
 int main() {
-    DemandeOperation exist = {3, "Echec", "http://echecetmat.com", 1};
+    //DemandeOperation exist = {1, "Echec", "http://echecetmat.com", 1};
     DemandeOperation ajoutGo = {3,"Go","http:goettic.com",1};
-    DemandeOperation ajoutOthello = {3,"Othello", "http:oterleau.com", 1};
-    //DemandeOperation fight = {5,"Echec", NULL, 0};
-    //DemandeOperation afficheJeu = {2,"Go", NULL, 0};
-    //DemandeOperation lanceJeu = {6,"Othello",NULL, 0};
+    //DemandeOperation ajoutOthello = {3,"Othello", "http:oterleau.com", 1};
+    //DemandeOperation fight = {5,"Echec", "", 0};
+    //DemandeOperation afficheJeu = {2,"Go", "", 0};
+    //DemandeOperation lanceJeu = {6,"Othello","", 0};
 
-    executeDemande(exist);
+    //executeDemande(exist);
     executeDemande(ajoutGo);
-    executeDemande(ajoutOthello);
+    //executeDemande(ajoutOthello);
     //executeDemande(fight);
     //executeDemande(afficheJeu);
     //executeDemande(lanceJeu);
 
+    for(int i = 0; i < nbJeux; i++) {
+        printf("Jeu n°%d : %s\n", i, tabJeu[i].nomJeu);
+    }
     return 0;
 }

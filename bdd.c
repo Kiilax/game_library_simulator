@@ -7,9 +7,11 @@ int nbJeux = 0;
 int chercheJeu(char* nomJeu) {
     for(int i = 0; i < nbJeux; i++) {
         if(strcmp(nomJeu, tabJeu[i].nomJeu) == 0) {
+            printf("Jeu %s trouvé\n", nomJeu);
             return 0;
         }
     }
+    printf("Jeu non trouvé\n");
     return -1;
 }
 
@@ -33,12 +35,20 @@ int ajouterJeu(char* nomJeu, char* adresse) {
     if(nbJeux < 100) {
         srand(time(NULL));
         int taille = rand() % 1001;
+
         strcpy(tabJeu[nbJeux].nomJeu, nomJeu); //Copie du nom du jeu
+
         tabJeu[nbJeux].code = malloc(taille * sizeof(char)); //Allocation de la mémoire pour le code
+        if(tabJeu[nbJeux].code == NULL) {
+            printf("Erreur d'allocation de mémoire\n");
+            return -1;
+        }
         nbJeux++;
+
         printf("Téléchargement du jeu %s en cours...\n", nomJeu);
         sleep(10); //Temps de téléchargement
         printf("Téléchargement de %s terminé\n", nomJeu);
+        
         return taille;
     }
     printf("Nombre maximum de jeux atteint\n");
