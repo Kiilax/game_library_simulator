@@ -38,8 +38,10 @@ int ajouterJeu(char* nomJeu, char* adresse) {
         nbJeux++;
         printf("Téléchargement du jeu %s en cours...\n", nomJeu);
         sleep(10); //Temps de téléchargement
+        printf("Téléchargement de %s terminé\n", nomJeu);
         return taille;
     }
+    printf("Nombre maximum de jeux atteint\n");
     return -1;
 }
 
@@ -53,9 +55,11 @@ int supprimerJeu(char* nomJeu) {
                 tabJeu[j] = tabJeu[j + 1]; //Décalage des jeux
             }
             nbJeux--;
+            printf("Jeu %s supprimé\n", nomJeu);
             return taille;
         }
     }
+    printf("Jeu non trouvé\n");
     return -1;
 }
 
@@ -66,9 +70,9 @@ void simulerCombat(char* nomJeu) {
             sleep(20);
             srand(time(NULL));
             if(rand() % 2 == 0) {
-                printf("Joueur 1 gagne\n");
+                printf("Joueur 1 a gagné\n");
             } else {
-                printf("Joueur 2 gagne\n");
+                printf("Joueur 2 a gagné\n");
             }
             return;
         }
@@ -83,9 +87,9 @@ void lancerJeu(char* nomJeu) {
             scanf("%*c");
             srand(time(NULL));
             if(rand() % 2 == 0) {
-                printf("Joueur gagne\n");
+                printf("Vous avez gagné\n");
             } else {
-                printf("Serveur gagne\n");
+                printf("Le serveur a gagné\n");
             }
             return;
         }

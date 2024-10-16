@@ -1,38 +1,59 @@
 #include "bdd.h"
 
-int executeDemande(DemandeOperation demande) {
-    switch (demande.codeOp)
-    {
-    case EXISTE: // Test si un jeu est présent
-        return chercheJeu(demande.nomJeu);
-    case NBRE: // Affiche le nombre de jeux téléchargés
-        return afficheNbJeuxTelecharges();
-    case AJOUT: // Ajoute un jeu
-        return ajouterJeu(demande.nomJeu, demande.param);
-    case SUPPR: // Supprime un jeu
-        return supprimerJeu(demande.nomJeu);
-    case COMBAT: // Simule un combat
-        simulerCombat(demande.nomJeu);
-        return 0;
-    case LANCE: // Lance un jeu
-        lancerJeu(demande.nomJeu);
-        return 0;
-    default:
-        return -1;
+void executeDemande(DemandeOperation demande) {
+    int status;
+
+    pid_t pid = fork();
+    if(pid==0) {
+        switch (demande.codeOp)
+        {
+        case EXISTE: // Test si un jeu est présent
+            chercheJeu(demande.nomJeu);
+            break;
+        case NBRE: // Affiche le nombre de jeux téléchargés
+            afficheNbJeuxTelecharges();
+            break;
+        case AJOUT: // Ajoute un jeu
+            ajouterJeu(demande.nomJeu, demande.param);
+            break;
+        case SUPPR: // Supprime un jeu
+            supprimerJeu(demande.nomJeu);
+            break;
+        case COMBAT: // Simule un combat
+            simulerCombat(demande.nomJeu);
+            break;
+        case LANCE: // Lance un jeu
+            lancerJeu(demande.nomJeu);
+            break;
+        default:
+            printf("Code d'opération inconnu\n");
+            break;
+        }
+    }
+    else {
+        if(demande.flag == 1) {
+            wait(&status);
+            if(!WIFEXITED(status)) {
+                printf("Erreur lors de l'exécution de la demande\n");
+            }
+        }
     }
 }
 
 int main() {
-    DemandeOperation ajout = {3, "Echec", "http://echecetmat.com", 0};
-    DemandeOperation affiche = {2, "", "", 0};
-    DemandeOperation test = {1, "Echec", "http://echecetmat.com", 0};
-    DemandeOperation combat = {5, "Echec", "http://echecetmat.com", 0};
-    DemandeOperation lance = {6, "Echec", "http://echecetmat.com", 0};
+    DemandeOperation exist = {3, "Echec", "http://echecetmat.com", 1};
+    DemandeOperation ajoutGo = {3,"Go","http:goettic.com",1};
+    DemandeOperation ajoutOthello = {3,"Othello", "http:oterleau.com", 1};
+    //DemandeOperation fight = {5,"Echec", NULL, 0};
+    //DemandeOperation afficheJeu = {2,"Go", NULL, 0};
+    //DemandeOperation lanceJeu = {6,"Othello",NULL, 0};
 
-    printf("Taille : %d Mio\n", executeDemande(ajout));
-    executeDemande(affiche);
-    printf("Résultat du test : %d\n", executeDemande(test));
-    executeDemande(combat);
-    executeDemande(lance);
+    executeDemande(exist);
+    executeDemande(ajoutGo);
+    executeDemande(ajoutOthello);
+    //executeDemande(fight);
+    //executeDemande(afficheJeu);
+    //executeDemande(lanceJeu);
+
     return 0;
 }
