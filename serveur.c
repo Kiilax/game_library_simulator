@@ -49,18 +49,20 @@ int main() {
     DemandeOperation ajoutGo = {3,"Go","http:goettic.com",1};
     //DemandeOperation ajoutOthello = {3,"Othello", "http:oterleau.com", 1};
     //DemandeOperation fight = {5,"Echec", "", 0};
-    //DemandeOperation afficheJeu = {2,"Go", "", 0};
+    DemandeOperation afficheJeu = {2,"Go", "", 0};
     //DemandeOperation lanceJeu = {6,"Othello","", 0};
 
     //executeDemande(exist);
     executeDemande(ajoutGo);
     //executeDemande(ajoutOthello);
     //executeDemande(fight);
-    //executeDemande(afficheJeu);
+    executeDemande(afficheJeu);
     //executeDemande(lanceJeu);
 
     for(int i = 0; i < nbJeux; i++) {
-        printf("Jeu n°%d : %s\n", i, tabJeu[i].nomJeu);
+        if(tabJeu[i].code != NULL) {
+            free(tabJeu[i].code);
+        }
     }
     return 0;
 }

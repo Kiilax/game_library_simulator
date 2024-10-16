@@ -2,7 +2,7 @@
 
 //Déclaration des variables globales
 Jeu tabJeu[100];
-int nbJeux = 0;
+int nbJeux = 2;
 
 int chercheJeu(char* nomJeu) {
     for(int i = 0; i < nbJeux; i++) {
@@ -38,7 +38,8 @@ int ajouterJeu(char* nomJeu, char* adresse) {
 
         strcpy(tabJeu[nbJeux].nomJeu, nomJeu); //Copie du nom du jeu
 
-        tabJeu[nbJeux].code = malloc(taille * sizeof(char)); //Allocation de la mémoire pour le code
+        tabJeu[nbJeux].code = malloc(taille * sizeof(char));
+        for(int i = 0; i< taille;i++) tabJeu[nbJeux].code[i] = 's'; //Allocation de la mémoire pour le code
         if(tabJeu[nbJeux].code == NULL) {
             printf("Erreur d'allocation de mémoire\n");
             return -1;
@@ -46,9 +47,9 @@ int ajouterJeu(char* nomJeu, char* adresse) {
         nbJeux++;
 
         printf("Téléchargement du jeu %s en cours...\n", nomJeu);
-        sleep(10); //Temps de téléchargement
+        sleep(1); //Temps de téléchargement
         printf("Téléchargement de %s terminé\n", nomJeu);
-        
+
         return taille;
     }
     printf("Nombre maximum de jeux atteint\n");
