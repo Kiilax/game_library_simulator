@@ -37,7 +37,7 @@ int ajouterJeu(BaseDeDonnees* bdd, char* nomJeu, char* adresse) {
         bdd->nbJeux++;
 
         printf("Téléchargement du jeu %s en cours...\n", nomJeu);
-        sleep(1); //Temps de téléchargement
+        sleep(10); //Temps de téléchargement
         return taille;
     }
     return -1;
