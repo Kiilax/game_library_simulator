@@ -20,8 +20,10 @@ typedef struct {
     char* code; //NULL si le jeu n’a pas encore été téléchargé
 } Jeu;
 
-extern Jeu tabJeu[100];
-extern int nbJeux;
+typedef struct {
+    Jeu tabJeu[100];
+    int nbJeux;
+} BaseDeDonnees;
 
 typedef struct {
     int codeOp; //Code de l’opération// 1 : test, 2 : ajout ...
@@ -30,12 +32,12 @@ typedef struct {
     int flag; // 0 par défaut : contiendra des informations sur la demande elle-même (vu plus tard)
 } DemandeOperation;
 
-int chercheJeu(char* nomJeu);
-int afficheNbJeuxTelecharges();
-int ajouterJeu(char* nomJeu, char* adresse);
-int supprimerJeu(char* nomJeu);
+int chercheJeu(BaseDeDonnees bdd, char* nomJeu);
+int afficheNbJeuxTelecharges(BaseDeDonnees bdd);
+int ajouterJeu(BaseDeDonnees bdd, char* nomJeu, char* adresse);
+int supprimerJeu(BaseDeDonnees bdd, char* nomJeu);
 
-void simulerCombat(char* nomJeu);
-void lancerJeu(char* nomJeu);
+void simulerCombat(BaseDeDonnees bdd, char* nomJeu);
+void lancerJeu(BaseDeDonnees bdd, char* nomJeu);
 
 #endif

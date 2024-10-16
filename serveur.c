@@ -1,5 +1,7 @@
 #include "bdd.h"
 
+BaseDeDonnees bdd = {.nbJeux=0};
+
 void executeDemande(DemandeOperation demande) {
     int status;
 
@@ -8,22 +10,22 @@ void executeDemande(DemandeOperation demande) {
         switch (demande.codeOp)
         {
         case EXISTE: // Test si un jeu est présent
-            chercheJeu(demande.nomJeu);
+            chercheJeu(bdd, demande.nomJeu);
             break;
         case NBRE: // Affiche le nombre de jeux téléchargés
-            afficheNbJeuxTelecharges();
+            afficheNbJeuxTelecharges(bdd);
             break;
         case AJOUT: // Ajoute un jeu
-            ajouterJeu(demande.nomJeu, demande.param);
+            ajouterJeu(bdd, demande.nomJeu, demande.param);
             break;
         case SUPPR: // Supprime un jeu
-            supprimerJeu(demande.nomJeu);
+            supprimerJeu(bdd, demande.nomJeu);
             break;
         case COMBAT: // Simule un combat
-            simulerCombat(demande.nomJeu);
+            simulerCombat(bdd, demande.nomJeu);
             break;
         case LANCE: // Lance un jeu
-            lancerJeu(demande.nomJeu);
+            lancerJeu(bdd, demande.nomJeu);
             break;
         default:
             printf("Code d'opération inconnu\n");
@@ -58,11 +60,5 @@ int main() {
     //executeDemande(fight);
     executeDemande(afficheJeu);
     //executeDemande(lanceJeu);
-
-    for(int i = 0; i < nbJeux; i++) {
-        if(tabJeu[i].code != NULL) {
-            free(tabJeu[i].code);
-        }
-    }
     return 0;
 }
