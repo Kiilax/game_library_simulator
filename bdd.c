@@ -1,24 +1,20 @@
 #include "bdd.h"
 
-//Déclaration des variables globales
-Jeu tabJeu[100];
-int nbJeux = 0;
-
-int chercheJeu(char* nomJeu) {
-    for(int i = 0; i < nbJeux; i++) {
-        if(strcmp(nomJeu, tabJeu[i].nomJeu) == 0) {
+int chercheJeu(BaseDeDonnees* bdd, char* nomJeu) {
+    for(int i = 0; i < bdd->nbJeux; i++) {
+        if(strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0) {
             return 0;
         }
     }
     return -1;
 }
 
-int afficheNbJeuxTelecharges() {
+int afficheNbJeuxTelecharges(BaseDeDonnees* bdd) {
     int nbJeuxTelecharges = 0;
     sleep(1);
-    for(int i = 0; i < nbJeux; i++) {
-        printf("Jeu n°%d : %s\n", i, tabJeu[i].nomJeu);
-        if(tabJeu[i].code != NULL) {
+    for(int i = 0; i < bdd->nbJeux; i++) {
+        printf("Jeu n°%d : %s\n", i, bdd->tabJeu[i].nomJeu);
+        if(bdd->tabJeu[i].code != NULL) {
             nbJeuxTelecharges++;
         }
     }
@@ -26,49 +22,53 @@ int afficheNbJeuxTelecharges() {
         printf("Aucun jeu disponible\n");
         return -1;
     }
-    return nbJeuxTelecharges;
+    return bdd->nbJeux;
 }
 
-int ajouterJeu(char* nomJeu, char* adresse) {
-    if(nbJeux < 100) {
+int ajouterJeu(BaseDeDonnees* bdd, char* nomJeu, char* adresse) {
+    if(bdd->nbJeux < 100) {
         srand(time(NULL));
         int taille = rand() % 1001;
-        strcpy(tabJeu[nbJeux].nomJeu, nomJeu); //Copie du nom du jeu
-        tabJeu[nbJeux].code = malloc(taille * sizeof(char)); //Allocation de la mémoire pour le code
-        nbJeux++;
+
+        strcpy(bdd->tabJeu[bdd->nbJeux].nomJeu, nomJeu); //Copie du nom du jeu
+
+        bdd->tabJeu[bdd->nbJeux].code = malloc(taille * sizeof(char)); //Allocation de la mémoire pour le code
+
+        bdd->nbJeux++;
+
         printf("Téléchargement du jeu %s en cours...\n", nomJeu);
-        sleep(10); //Temps de téléchargement
+        sleep(1); //Temps de téléchargement
         return taille;
     }
     return -1;
 }
 
-int supprimerJeu(char* nomJeu) {
-    for(int i = 0; i < nbJeux; i++) {
-        if(strcmp(nomJeu, tabJeu[i].nomJeu) == 0) {
+int supprimerJeu(BaseDeDonnees* bdd, char* nomJeu) {
+    for(int i = 0; i < bdd->nbJeux; i++) {
+        if(strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0) {
             sleep(2);
-            int taille = strlen(tabJeu[i].code);
-            free(tabJeu[i].code); //Libération de la mémoire
-            for(int j = i; j < nbJeux - 1; j++) {
-                tabJeu[j] = tabJeu[j + 1]; //Décalage des jeux
+            int taille = strlen(bdd->tabJeu[i].code);
+            free(bdd->tabJeu[i].code); //Libération de la mémoire
+            for(int j = i; j < bdd->nbJeux - 1; j++) {
+                bdd->tabJeu[j] = bdd->tabJeu[j + 1]; //Décalage des jeux
             }
-            nbJeux--;
+            bdd->nbJeux--;
             return taille;
         }
     }
     return -1;
 }
 
-void simulerCombat(char* nomJeu) {
-    for(int i = 0; i < nbJeux; i++) {
-        if(strcmp(nomJeu, tabJeu[i].nomJeu) == 0) {
+void simulerCombat(BaseDeDonnees* bdd,char* nomJeu) {
+    for(int i = 0; i < bdd->nbJeux; i++) {
+        if(strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0) {
             printf("Combat en cours...\n");
             sleep(20);
             srand(time(NULL));
             if(rand() % 2 == 0) {
-                printf("Joueur 1 gagne\n");
+                printf("Le joueur 1 a gagné\n");
             } else {
-                printf("Joueur 2 gagne\n");
+                printf("Le joueur 2 a gagné\n");
             }
             return;
         }
@@ -76,16 +76,16 @@ void simulerCombat(char* nomJeu) {
     printf("Jeu non trouvé\n");
 }
 
-void lancerJeu(char* nomJeu) {
-    for(int i = 0; i < nbJeux; i++) {
-        if(strcmp(nomJeu, tabJeu[i].nomJeu) == 0) {
+void lancerJeu(BaseDeDonnees* bdd,char* nomJeu) {
+    for(int i = 0; i < bdd->nbJeux; i++) {
+        if(strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0) {
             printf("Lancement du jeu %s\n", nomJeu);
             scanf("%*c");
             srand(time(NULL));
             if(rand() % 2 == 0) {
-                printf("Joueur gagne\n");
+                printf("Vous avez gagné\n");
             } else {
-                printf("Serveur gagne\n");
+                printf("Le serveur a gagné\n");
             }
             return;
         }
