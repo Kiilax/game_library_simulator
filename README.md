@@ -29,8 +29,12 @@ Voilà le plan du projet actuellement :
     - la fonction `executeDemande(DemandeOperation demande)`
     - la fonction `main()`
 ## V1 :
-Tout reste à faire.
+Simon a créé une branche V1 et est dessus alors on ne touche pas !!!
 ## V2 :
-Tout reste à faire.
+A faire :
+- Créer une branche V2
+- Commencer à coder
 ## V3 :
-Tout reste à faire.
+A faire :
+- Créer une branche V3
+- Commencer à coder
