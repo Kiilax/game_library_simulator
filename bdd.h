@@ -15,29 +15,32 @@
 #define COMBAT 5
 #define LANCE 6
 
-typedef struct {
+typedef struct
+{
     char nomJeu[25];
-    char* code; //NULL si le jeu n’a pas encore été téléchargé
+    char *code; // NULL si le jeu n’a pas encore été téléchargé
 } Jeu;
 
-typedef struct {
+typedef struct
+{
     Jeu tabJeu[100];
     int nbJeux;
 } BaseDeDonnees;
 
-typedef struct {
-    int codeOp; //Code de l’opération// 1 : test, 2 : ajout ...
+typedef struct
+{
+    int codeOp; // Code de l’opération// 1 : test, 2 : ajout ...
     char nomJeu[25];
     char param[200]; // Adresse de téléchargement
-    int flag; // 0 par défaut : contiendra des informations sur la demande elle-même (vu plus tard)
+    int flag;        // 0 par défaut : contiendra des informations sur la demande elle-même (vu plus tard)
 } DemandeOperation;
 
-int chercheJeu(BaseDeDonnees bdd, char* nomJeu);
-int afficheNbJeuxTelecharges(BaseDeDonnees bdd);
-int ajouterJeu(BaseDeDonnees bdd, char* nomJeu, char* adresse);
-int supprimerJeu(BaseDeDonnees bdd, char* nomJeu);
+int chercheJeu(BaseDeDonnees *bdd, char *nomJeu);
+int afficheNbJeuxTelecharges(BaseDeDonnees *bdd);
+int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse);
+int supprimerJeu(BaseDeDonnees *bdd, char *nomJeu);
 
-void simulerCombat(BaseDeDonnees bdd, char* nomJeu);
-void lancerJeu(BaseDeDonnees bdd, char* nomJeu);
+void simulerCombat(BaseDeDonnees *bdd, char *nomJeu);
+void lancerJeu(BaseDeDonnees *bdd, char *nomJeu);
 
 #endif
