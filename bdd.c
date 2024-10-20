@@ -95,7 +95,7 @@ void simulerCombat(BaseDeDonnees *bdd, char *nomJeu)
         if (strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0)
         {
             printf("Combat en cours...\n");
-            sleep(20);
+            sleep(3);
             srand(time(NULL));
             if (rand() % 2 == 0)
             {

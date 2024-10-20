@@ -7,6 +7,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <sys/wait.h>
+#include <pthread.h>
 
 #define EXISTE 1
 #define NBRE 2
@@ -14,6 +15,9 @@
 #define SUPPR 4
 #define COMBAT 5
 #define LANCE 6
+
+#define NOBLOC 0
+#define BLOC 1
 
 typedef struct
 {
@@ -26,6 +30,20 @@ typedef struct
     Jeu tabJeu[100];
     int nbJeux;
 } BaseDeDonnees;
+
+typedef struct
+{
+    int codeOp;
+    BaseDeDonnees *bdd;
+    char *nomJeu;
+    char *param;
+} Thready;
+
+typedef struct
+{
+    pthread_t thTab[10];
+    int nbTh;
+} Threads;
 
 typedef struct
 {
