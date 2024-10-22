@@ -1,6 +1,7 @@
 #ifndef BDD_H
 #define BDD_H
 
+// INCLUDES :
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,6 +10,7 @@
 #include <sys/wait.h>
 #include <pthread.h>
 
+// CONSTANTES :
 #define EXISTE 1
 #define NBRE 2
 #define AJOUT 3
@@ -19,40 +21,42 @@
 #define NOBLOC 0
 #define BLOC 1
 
-typedef struct
+// STRUCTURES :
+typedef struct // Structure d'un jeu
 {
     char nomJeu[25];
     char *code; // NULL si le jeu n’a pas encore été téléchargé
 } Jeu;
 
-typedef struct
+typedef struct // Structure qui stocke les jeux
 {
     Jeu tabJeu[100];
     int nbJeux;
 } BaseDeDonnees;
 
-typedef struct
+typedef struct // Structure de la demande à envoyer au thread
 {
     int codeOp;
     BaseDeDonnees *bdd;
     char *nomJeu;
     char *param;
-} Thready;
+} DemandeToThread;
 
-typedef struct
+typedef struct // Structure qui stocke les threads non bloquants
 {
     pthread_t thTab[10];
     int nbTh;
 } Threads;
 
-typedef struct
+typedef struct // Structure pour les demandes d'opération
 {
-    int codeOp; // Code de l’opération// 1 : test, 2 : ajout ...
+    int codeOp;
     char nomJeu[25];
-    char param[200]; // Adresse de téléchargement
-    int flag;        // 0 par défaut : contiendra des informations sur la demande elle-même (vu plus tard)
+    char param[200];
+    int flag;
 } DemandeOperation;
 
+// FONCTIONS :
 int chercheJeu(BaseDeDonnees *bdd, char *nomJeu);
 int afficheNbJeuxTelecharges(BaseDeDonnees *bdd);
 int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse);

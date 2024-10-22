@@ -2,7 +2,7 @@
 
 void *thready(void *arg)
 {
-    Thready *th = (Thready *)arg;
+    DemandeToThread *th = (DemandeToThread *)arg;
     int code = th->codeOp;
 
     switch (code)
@@ -35,7 +35,7 @@ void *thready(void *arg)
 
 void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demande, Threads *ths)
 {
-    Thready *thy = (Thready *)malloc(sizeof(Thready));
+    DemandeToThread *thy = (DemandeToThread *)malloc(sizeof(DemandeToThread));
 
     thy->codeOp = demande->codeOp;
     thy->bdd = bdd;
