@@ -6,11 +6,9 @@ int chercheJeu(BaseDeDonnees *bdd, char *nomJeu)
     {
         if (strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0)
         {
-            printf("Jeu %s trouvé\n", nomJeu);
             return 0;
         }
     }
-    printf("Jeu non trouvé\n");
     return -1;
 }
 
@@ -28,7 +26,6 @@ int afficheNbJeuxTelecharges(BaseDeDonnees *bdd)
     }
     if (nbJeuxTelecharges == 0)
     {
-        printf("Aucun jeu disponible\n");
         return -1;
     }
     return nbJeuxTelecharges;
@@ -49,11 +46,6 @@ int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
         {
             bdd->tabJeu[bdd->nbJeux].code[i] = 's'; // Allocation de la mémoire pour le code
         }
-        if (bdd->tabJeu[bdd->nbJeux].code == NULL)
-        {
-            printf("Erreur d'allocation de mémoire\n");
-            return -1;
-        }
         bdd->nbJeux++;
 
         printf("Téléchargement du jeu %s en cours...\n", nomJeu);
@@ -62,7 +54,6 @@ int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
 
         return taille;
     }
-    printf("Nombre maximum de jeux atteint\n");
     return -1;
 }
 
@@ -80,11 +71,9 @@ int supprimerJeu(BaseDeDonnees *bdd, char *nomJeu)
                 bdd->tabJeu[j] = bdd->tabJeu[j + 1]; // Décalage des jeux
             }
             bdd->nbJeux--;
-            printf("Jeu %s supprimé\n", nomJeu);
             return taille;
         }
     }
-    printf("Jeu non trouvé\n");
     return -1;
 }
 

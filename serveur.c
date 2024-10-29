@@ -4,33 +4,37 @@ void *thready(void *arg)
 {
     DemandeToThread *th = (DemandeToThread *)arg;
     int code = th->codeOp;
-
+    int *res = malloc(sizeof(int));
     switch (code)
     {
     case EXISTE:
-        chercheJeu(th->bdd, th->nomJeu);
+        *res = chercheJeu(th->bdd, th->nomJeu);
+
         break;
     case NBRE:
-        afficheNbJeuxTelecharges(th->bdd);
+        *res = afficheNbJeuxTelecharges(th->bdd);
         break;
     case AJOUT:
-        ajouterJeu(th->bdd, th->nomJeu, th->param);
+        *res = ajouterJeu(th->bdd, th->nomJeu, th->param);
         break;
     case SUPPR:
-        supprimerJeu(th->bdd, th->nomJeu);
+        *res = supprimerJeu(th->bdd, th->nomJeu);
         break;
     case COMBAT:
         simulerCombat(th->bdd, th->nomJeu);
+        free(th);
+        *res = 0;
         break;
     case LANCE:
         lancerJeu(th->bdd, th->nomJeu);
+        free(th);
+        *res = 0;
         break;
     default:
         printf("Code d'opération inconnu\n");
         break;
     }
-    free(th);
-    pthread_exit(NULL);
+    pthread_exit(res);
 }
 
 void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demande, Threads *ths)
@@ -44,9 +48,54 @@ void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demande, Threads *ths)
 
     if (demande->flag == BLOC)
     {
+        int *res;
         pthread_t th = 0;
         pthread_create(&th, NULL, thready, thy);
-        pthread_join(th, NULL);
+        pthread_join(th, (void **)&res);
+
+        if (demande->codeOp == EXISTE)
+        {
+            if (!*res)
+            {
+                printf("Jeu trouvé\n");
+            }
+            else
+            {
+                printf("Jeu non trouvé\n");
+            }
+        }
+        else if (demande->codeOp == NBRE)
+        {
+            if (*res == -1)
+            {
+                printf("Aucun jeu disponible\n");
+            }
+            printf("Nombre de jeux : %d\n", *res);
+        }
+        else if (demande->codeOp == AJOUT)
+        {
+            if (*res == -1)
+            {
+                printf("Base de données pleine\n");
+            }
+            else
+            {
+                printf("Taille du jeu ajouté : %d Mio\n", *res);
+            }
+        }
+        else if (demande->codeOp == SUPPR)
+        {
+            if (*res == -1)
+            {
+                printf("Jeu non trouvé\n");
+            }
+            else
+            {
+                printf("Jeu supprimé, sa taille était de : %d Mio\n", *res);
+            }
+        }
+        free(thy);
+        free(res);
     }
     else
     {
@@ -76,7 +125,14 @@ int main()
 
     while (ths.nbTh > 0)
     {
-        pthread_join(ths.thTab[--ths.nbTh], NULL);
+        int *res;
+        pthread_join(ths.thTab[--ths.nbTh], (void **)&res);
+        free(res);
     }
+    for (int i = 0; i < bdd.nbJeux; i++)
+    {
+        free(bdd.tabJeu[i].code);
+    }
+
     return 0;
 }
