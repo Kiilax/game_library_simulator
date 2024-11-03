@@ -37,10 +37,12 @@ Voilà le plan du projet actuellement :
 
 ## V1 _(fini)_
 
-**V1.A :** Notre serveur est capable de lancer des opérations bloquantes ou non grâce à la création de threads dans `serveur.c`.
+**V1.a :** Si on se sert de fork pour exécuter les tâches en parallèles on se retouve avec un problème majeur. Le fils est incapable de modifier la base de données car il va en faire une copie conforme puis exécuter la requête dedans ce qui fait qu'à la fin du programme, quand celui-ci meurt, la base de données d'origine n'aura jamais été modifiée.
 
-- **Si les opérations sont bloquantes :** la fonction qui s'occupe de créer les threads attendra qu'ils aient fini avant de continuer.
-- **Si elles sont non-bloquantes :** une fois le thread créé, la fonction ne l'attend pas et va stocker le thread dans une structure de threads et c'est à la fin du programme qu'une boucle va s'occuper de tous les attendre avant de finir.
+**V1.b :** La solution est donc de se servir de threads pour exécuter chaque requête. Notre serveur est capable de lancer des opérations bloquantes ou non grâce à la création de threads dans `serveur.c`.
+
+- **Si les opérations sont bloquantes :** la fonction `executeDemande`qui s'occupe de créer les threads attendra qu'ils aient fini avant de continuer.
+- **Si elles sont non-bloquantes :** une fois le thread créé, la fonction `executeDemande`ne l'attend pas et va stocker le thread dans une structure de threads et c'est à la fin du programme qu'une boucle va lire la structure et s'occuper de tous les attendre avant de s'arrêter.
 
 ## V2 _(en cours)_
 
