@@ -22,3 +22,8 @@ void lancerJeu(BaseDeDonnees *bdd, char *nomJeu)
     }
     printf("Jeu non trouvé\n");
 }
+
+int main()
+{
+    return 0;
+}

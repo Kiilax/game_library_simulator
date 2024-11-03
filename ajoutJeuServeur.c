@@ -31,3 +31,8 @@ int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
     printf("Nombre maximum de jeux atteint\n");
     return -1;
 }
+
+int main()
+{
+    return 0;
+}

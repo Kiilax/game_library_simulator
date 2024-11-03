@@ -13,3 +13,8 @@ int chercheJeu(BaseDeDonnees *bdd, char *nomJeu)
     printf("Jeu non trouvé\n");
     return -1;
 }
+
+int main()
+{
+    return 0;
+}

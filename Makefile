@@ -1,26 +1,24 @@
 CC = gcc
 CFLAGS = -Wall
-OBJDIR = obj
-OBJ = $(OBJDIR)/serveur.o $(OBJDIR)/bdd.o
-EXEC = bin/serveur bin/afficheJeuServeur bin/ajoutJeuServeur bin/chercheJeuServeur bin/lancerJeuServeur bin/simuleCombatServeur bin/supprimerJeuServeur
-.PHONY: all clean
+OBJ_DIR = obj
+BIN_DIR = bin
+SRC = $(wildcard *.c)
+EXEC = $(patsubst %.c,$(BIN_DIR)/%,$(SRC))
+
+# .PHONY: all clean clean_obj
 
 all: $(EXEC)
 
-$(EXEC): $(OBJ)
-	mkdir -p bin
-	$(CC) $(OBJ) -o $(EXEC)
+$(BIN_DIR)/%: $(OBJ_DIR)/%.o
+	mkdir -p $(BIN_DIR)
+	$(CC) $< -o $@
 
-$(OBJDIR)/serveur.o: serveur.c bdd.h
-	mkdir -p $(OBJDIR)
-	$(CC) $(CFLAGS) -c serveur.c -o $(OBJDIR)/serveur.o
-
-$(OBJDIR)/bdd.o: bdd.c bdd.h
-	mkdir -p $(OBJDIR)
-	$(CC) $(CFLAGS) -c bdd.c -o $(OBJDIR)/bdd.o
+$(OBJ_DIR)/%.o: %.c bdd.h
+	mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ) $(EXEC)
+	rm -f $(OBJ_DIR)/*.o $(BIN_DIR)/*
 
 clean_obj:
-	rm -f $(OBJ)
+	rm -f $(OBJ_DIR)/*.o
