@@ -2,7 +2,7 @@ CC = gcc
 CFLAGS = -Wall
 OBJDIR = obj
 OBJ = $(OBJDIR)/serveur.o $(OBJDIR)/bdd.o
-EXEC = bin/serveur
+EXEC = bin/serveur bin/afficheJeuServeur bin/ajoutJeuServeur bin/chercheJeuServeur bin/lancerJeuServeur bin/simuleCombatServeur bin/supprimerJeuServeur
 .PHONY: all clean
 
 all: $(EXEC)
