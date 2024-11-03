@@ -1,7 +1,6 @@
 CC = gcc
 CFLAGS = -Wall
-OBJDIR = obj
-OBJ = $(OBJDIR)/serveur.o $(OBJDIR)/bdd.o
+OBJ = obj/serveur.o obj/bdd.o
 EXEC = bin/serveur
 .PHONY: all clean
 
@@ -11,13 +10,13 @@ $(EXEC): $(OBJ)
 	mkdir -p bin
 	$(CC) $(OBJ) -o $(EXEC)
 
-$(OBJDIR)/serveur.o: serveur.c bdd.h
-	mkdir -p $(OBJDIR)
-	$(CC) $(CFLAGS) -c serveur.c -o $(OBJDIR)/serveur.o
+obj/serveur.o: serveur.c bdd.h
+	mkdir -p obj
+	$(CC) $(CFLAGS) -c serveur.c -o obj/serveur.o
 
-$(OBJDIR)/bdd.o: bdd.c bdd.h
-	mkdir -p $(OBJDIR)
-	$(CC) $(CFLAGS) -c bdd.c -o $(OBJDIR)/bdd.o
+obj/bdd.o: bdd.c bdd.h
+	mkdir -p obj
+	$(CC) $(CFLAGS) -c bdd.c -o obj/bdd.o
 
 clean:
 	rm -f $(OBJ) $(EXEC)
