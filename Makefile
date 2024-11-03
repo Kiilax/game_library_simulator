@@ -11,6 +11,7 @@ all: $(EXEC)
 
 $(BIN_DIR)/%: $(OBJ_DIR)/%.o
 	mkdir -p $(BIN_DIR)
+	mkdir -p files
 	$(CC) $< -o $@
 
 $(OBJ_DIR)/%.o: %.c bdd.h
