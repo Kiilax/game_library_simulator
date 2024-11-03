@@ -1,61 +1,60 @@
 #include "bdd.h"
 
-void *thready(void *arg)
+void *fonctionIntermediaireThread(void *arg)
 {
-    DemandeToThread *th = (DemandeToThread *)arg;
-    int code = th->codeOp;
-    int *res = malloc(sizeof(int));
+    DemandeToThread *request = (DemandeToThread *)arg;
+    int code = request->codeOp;
+    int *returnValue = malloc(sizeof(int));
     switch (code)
     {
     case EXISTE:
-        *res = chercheJeu(th->bdd, th->nomJeu);
-
+        *returnValue = chercheJeu(request->bdd, request->nomJeu);
         break;
     case NBRE:
-        *res = afficheNbJeuxTelecharges(th->bdd);
+        *returnValue = afficheNbJeuxTelecharges(request->bdd);
         break;
     case AJOUT:
-        *res = ajouterJeu(th->bdd, th->nomJeu, th->param);
+        *returnValue = ajouterJeu(request->bdd, request->nomJeu, request->param);
         break;
     case SUPPR:
-        *res = supprimerJeu(th->bdd, th->nomJeu);
+        *returnValue = supprimerJeu(request->bdd, request->nomJeu);
         break;
     case COMBAT:
-        simulerCombat(th->bdd, th->nomJeu);
-        free(th);
-        *res = 0;
+        simulerCombat(request->bdd, request->nomJeu);
+        free(request);
+        *returnValue = 0;
         break;
     case LANCE:
-        lancerJeu(th->bdd, th->nomJeu);
-        free(th);
-        *res = 0;
+        lancerJeu(request->bdd, request->nomJeu);
+        free(request);
+        *returnValue = 0;
         break;
     default:
         printf("Code d'opération inconnu\n");
         break;
     }
-    pthread_exit(res);
+    pthread_exit(returnValue);
 }
 
-void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demande, Threads *ths)
+void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demandeOp, Threads *threadStruct)
 {
-    DemandeToThread *thy = (DemandeToThread *)malloc(sizeof(DemandeToThread));
+    DemandeToThread *demandeForThread = (DemandeToThread *)malloc(sizeof(DemandeToThread));
 
-    thy->codeOp = demande->codeOp;
-    thy->bdd = bdd;
-    thy->nomJeu = demande->nomJeu;
-    thy->param = demande->param;
+    demandeForThread->codeOp = demandeOp->codeOp;
+    demandeForThread->bdd = bdd;
+    demandeForThread->nomJeu = demandeOp->nomJeu;
+    demandeForThread->param = demandeOp->param;
 
-    if (demande->flag == BLOC)
+    if (demandeOp->flag == BLOC)
     {
-        int *res;
+        int *returnedValue;
         pthread_t th = 0;
-        pthread_create(&th, NULL, thready, thy);
-        pthread_join(th, (void **)&res);
+        pthread_create(&th, NULL, fonctionIntermediaireThread, demandeForThread);
+        pthread_join(th, (void **)&returnedValue);
 
-        if (demande->codeOp == EXISTE)
+        if (demandeOp->codeOp == EXISTE)
         {
-            if (!*res)
+            if (!*returnedValue)
             {
                 printf("Jeu trouvé\n");
             }
@@ -64,50 +63,50 @@ void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demande, Threads *ths)
                 printf("Jeu non trouvé\n");
             }
         }
-        else if (demande->codeOp == NBRE)
+        else if (demandeOp->codeOp == NBRE)
         {
-            if (*res == -1)
+            if (*returnedValue == -1)
             {
                 printf("Aucun jeu disponible\n");
             }
-            printf("Nombre de jeux : %d\n", *res);
+            printf("Nombre de jeux : %d\n", *returnedValue);
         }
-        else if (demande->codeOp == AJOUT)
+        else if (demandeOp->codeOp == AJOUT)
         {
-            if (*res == -1)
+            if (*returnedValue == -1)
             {
                 printf("Base de données pleine\n");
             }
             else
             {
-                printf("Taille du jeu ajouté : %d Mio\n", *res);
+                printf("Taille du jeu ajouté : %d Mio\n", *returnedValue);
             }
         }
-        else if (demande->codeOp == SUPPR)
+        else if (demandeOp->codeOp == SUPPR)
         {
-            if (*res == -1)
+            if (*returnedValue == -1)
             {
                 printf("Jeu non trouvé\n");
             }
             else
             {
-                printf("Jeu supprimé, sa taille était de : %d Mio\n", *res);
+                printf("Jeu supprimé, sa taille était de : %d Mio\n", *returnedValue);
             }
         }
-        free(thy);
-        free(res);
+        free(demandeForThread);
+        free(returnedValue);
     }
     else
     {
-        pthread_create(&ths->thTab[ths->nbTh], NULL, thready, thy);
-        ths->nbTh++;
+        pthread_create(&threadStruct->thTab[threadStruct->nbTh], NULL, fonctionIntermediaireThread, demandeForThread);
+        threadStruct->nbTh++;
     }
 }
 
 int main()
 {
     BaseDeDonnees bdd = {0};
-    Threads ths = {0};
+    Threads threadStruct = {0};
 
     DemandeOperation exist = {EXISTE, "Echec", "http://echecetmat.com", BLOC};
     DemandeOperation ajoutGo = {AJOUT, "Go", "http:goettic.com", BLOC};
@@ -116,18 +115,18 @@ int main()
     DemandeOperation afficheJeu = {NBRE, "Go", "", BLOC};
     DemandeOperation lanceJeu = {LANCE, "Othello", "", NOBLOC};
 
-    executeDemande(&bdd, &exist, &ths);
-    executeDemande(&bdd, &ajoutGo, &ths);
-    executeDemande(&bdd, &ajoutOthello, &ths);
-    executeDemande(&bdd, &afficheJeu, &ths);
-    executeDemande(&bdd, &fight, &ths);
-    executeDemande(&bdd, &lanceJeu, &ths);
+    executeDemande(&bdd, &exist, &threadStruct);
+    executeDemande(&bdd, &ajoutGo, &threadStruct);
+    executeDemande(&bdd, &ajoutOthello, &threadStruct);
+    executeDemande(&bdd, &afficheJeu, &threadStruct);
+    executeDemande(&bdd, &fight, &threadStruct);
+    executeDemande(&bdd, &lanceJeu, &threadStruct);
 
-    while (ths.nbTh > 0)
+    while (threadStruct.nbTh > 0)
     {
-        int *res;
-        pthread_join(ths.thTab[--ths.nbTh], (void **)&res);
-        free(res);
+        int *returnedValue;
+        pthread_join(threadStruct.thTab[--threadStruct.nbTh], (void **)&returnedValue);
+        free(returnedValue);
     }
     for (int i = 0; i < bdd.nbJeux; i++)
     {
