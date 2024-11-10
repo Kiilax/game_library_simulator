@@ -76,8 +76,6 @@ int main()
     {
         char string[100];
         sprintf(string, "./bin/afficheJeuServeur %d", bdd.nbJeux);
-        printf("%s \n", string);
-
         system(string);
         exit(0);
     }

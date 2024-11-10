@@ -24,7 +24,7 @@ int main(int argc, char *argv[])
 {
     if (argc != 2)
     {
-        printf("Usage : %s\n", argv[0]);
+        printf("Usage : %s numDeJeux\n", argv[0]);
         return -1;
     }
 
