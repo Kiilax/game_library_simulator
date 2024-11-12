@@ -33,16 +33,16 @@ int main(int argc, char *argv[])
 
     char *fifoPath = "./files/fifoShow";
     mkfifo(fifoPath, 0666);
-    int fd = open(fifoPath, O_RDONLY);
+    int fdRead = open(fifoPath, O_RDONLY);
     for (size_t i = 0; i < bdd.nbJeux; i++)
     {
         size_t size;
-        read(fd, bdd.tabJeu[i].nomJeu, 25);
-        read(fd, &size, sizeof(int));
+        read(fdRead, bdd.tabJeu[i].nomJeu, 25);
+        read(fdRead, &size, sizeof(int));
         bdd.tabJeu[i].code = malloc(size * sizeof(char));
-        read(fd, bdd.tabJeu[i].code, size);
+        read(fdRead, bdd.tabJeu[i].code, size);
     }
-    close(fd);
+    close(fdRead);
 
     afficheNbJeuxTelecharges(&bdd);
     return 0;
