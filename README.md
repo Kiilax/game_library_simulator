@@ -46,10 +46,12 @@ Voilà le plan du projet actuellement :
 
 ## V2 _(en cours)_
 
-- Simon est dessus, plusieurs classes ont été créées : `combatServeur.c`, etc...
+**V2.a :** Simon est dessus.
+
+- plusieurs classes ont été créées : `ajoutJeuServeur.c`, `afficheJeuServeur.c`, `lanceJeuServeur.c`, `supprimeJeuServeur.c`, `simuleJeuServeur.c`, `chercheJeuServeur.c`
 - `bdd.c` a été supprimée
-- Il faudra se servir de `fork()`, `execv()` et des `pipes` pour communiquer entre les serveurs
-- Il faudra également mettre le `MakeFile` à jour.
+- On se sert de `fork()` pour appeler les autres serveurs avec la commande `system()`
+- **Classes déjà finies** : `afficheJeuServeur.c`, `ajoutJeuServeur.c`
 
 ## V3 _(il faudra attendre S32 pour les sockets)_
 
