@@ -12,16 +12,16 @@ void callAjoutJeuServeur(BaseDeDonnees *bdd, DemandeOperation ajout)
 
     char *fifoAddPath = "./files/fifoAdd";
     mkfifo(fifoAddPath, 0666);
-    int fdWright = open(fifoAddPath, O_WRONLY);
+    int fdWrite = open(fifoAddPath, O_WRONLY);
 
     for (int i = 0; i < bdd->nbJeux; i++)
     {
         int size = strlen(bdd->tabJeu[i].code);
-        write(fdWright, bdd->tabJeu[i].nomJeu, 25);
-        write(fdWright, &size, sizeof(int));
-        write(fdWright, bdd->tabJeu[i].code, size);
+        write(fdWrite, bdd->tabJeu[i].nomJeu, 25);
+        write(fdWrite, &size, sizeof(int));
+        write(fdWrite, bdd->tabJeu[i].code, size);
     }
-    close(fdWright);
+    close(fdWrite);
 
     int fdRead = open(fifoAddPath, O_RDONLY);
     size_t size;
@@ -51,15 +51,15 @@ void callAfficheJeuServeur(BaseDeDonnees *bdd)
     }
     char *fifoPath = "./files/fifoShow";
     mkfifo(fifoPath, 0666);
-    int fd = open(fifoPath, O_WRONLY);
+    int fdWrite = open(fifoPath, O_WRONLY);
     for (size_t i = 0; i < bdd->nbJeux; i++)
     {
         int size = strlen(bdd->tabJeu[i].code);
-        write(fd, bdd->tabJeu[i].nomJeu, 25);
-        write(fd, &size, sizeof(int));
-        write(fd, bdd->tabJeu[i].code, size);
+        write(fdWrite, bdd->tabJeu[i].nomJeu, 25);
+        write(fdWrite, &size, sizeof(int));
+        write(fdWrite, bdd->tabJeu[i].code, size);
     }
-    close(fd);
+    close(fdWrite);
     wait(NULL);
 }
 
