@@ -47,29 +47,29 @@ int main(int argc, char *argv[])
 
     char *fifoPath = "./files/fifoAdd";
     mkfifo(fifoPath, 0666);
-    int fdLecture = open(fifoPath, O_RDONLY);
+    int fdRead = open(fifoPath, O_RDONLY);
     for (size_t i = 0; i < bdd.nbJeux; i++)
     {
         size_t size;
-        read(fdLecture, bdd.tabJeu[i].nomJeu, 25);
-        read(fdLecture, &size, sizeof(int));
+        read(fdRead, bdd.tabJeu[i].nomJeu, 25);
+        read(fdRead, &size, sizeof(int));
         bdd.tabJeu[i].code = malloc(size * sizeof(char));
-        read(fdLecture, bdd.tabJeu[i].code, size);
+        read(fdRead, bdd.tabJeu[i].code, size);
     }
-    close(fdLecture);
+    close(fdRead);
 
     printf("Taille du jeu : %d\n", ajouterJeu(&bdd, nomNouvJeu, codeNouvJeu));
 
-    int fdEcriture = open(fifoPath, O_WRONLY);
-    write(fdEcriture, &bdd.nbJeux, sizeof(int));
+    int fdWrite = open(fifoPath, O_WRONLY);
+    write(fdWrite, &bdd.nbJeux, sizeof(int));
     for (size_t i = 0; i < bdd.nbJeux; i++)
     {
         int size = strlen(bdd.tabJeu[i].code);
-        write(fdEcriture, bdd.tabJeu[i].nomJeu, 25);
-        write(fdEcriture, &size, sizeof(int));
-        write(fdEcriture, bdd.tabJeu[i].code, size);
+        write(fdWrite, bdd.tabJeu[i].nomJeu, 25);
+        write(fdWrite, &size, sizeof(int));
+        write(fdWrite, bdd.tabJeu[i].code, size);
     }
-    close(fdEcriture);
+    close(fdWrite);
 
     return 0;
 }
