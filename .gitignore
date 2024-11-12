@@ -10,6 +10,7 @@
 /build/
 bin/
 obj/
+files/
 
 # Fichiers de dépendances
 *.d
