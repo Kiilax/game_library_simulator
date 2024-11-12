@@ -1,63 +1,68 @@
 #include "bdd.h"
 
-// void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demande)
-// {
-//     switch (demande->codeOp)
-//     {
-//     case EXISTE: // Test si un jeu est présent
-//         chercheJeu(bdd, demande->nomJeu);
-//         break;
-//     case NBRE: // Affiche le nombre de jeux téléchargés
-//         afficheNbJeuxTelecharges(bdd);
-//         break;
-//     case AJOUT: // Ajoute un jeu
-//         ajouterJeu(bdd, demande->nomJeu, demande->param);
-//         break;
-//     case SUPPR: // Supprime un jeu
-//         supprimerJeu(bdd, demande->nomJeu);
-//         break;
-//     case COMBAT: // Simule un combat
-//         simulerCombat(bdd, demande->nomJeu);
-//         break;
-//     case LANCE: // Lance un jeu
-//         lancerJeu(bdd, demande->nomJeu);
-//         break;
-//     default:
-//         printf("Code d'opération inconnu\n");
-//         break;
-//     }
-// }
-int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
+void callAjoutJeuServeur(BaseDeDonnees *bdd, DemandeOperation ajout)
 {
-    if (bdd->nbJeux < 100)
+    if (fork() == 0)
     {
-        srand(time(NULL));
-        int taille = rand() % 1001;
-
-        strcpy(bdd->tabJeu[bdd->nbJeux].nomJeu, nomJeu); // Copie du nom du jeu
-
-        bdd->tabJeu[bdd->nbJeux].code = malloc(taille * sizeof(char));
-
-        for (int i = 0; i < taille; i++)
-        {
-            bdd->tabJeu[bdd->nbJeux].code[i] = 's'; // Allocation de la mémoire pour le code
-        }
-        if (bdd->tabJeu[bdd->nbJeux].code == NULL)
-        {
-            printf("Erreur d'allocation de mémoire\n");
-            return -1;
-        }
-        bdd->nbJeux++;
-
-        printf("Téléchargement du jeu %s en cours...\n", nomJeu);
-        sleep(1); // Temps de téléchargement
-        printf("Téléchargement de %s terminé\n", nomJeu);
-
-        return taille;
+        char string[500];
+        sprintf(string, "./bin/ajoutJeuServeur %d %s %s", bdd->nbJeux, ajout.nomJeu, ajout.param);
+        system(string);
+        exit(0);
     }
-    printf("Nombre maximum de jeux atteint\n");
-    return -1;
+
+    char *fifoAddPath = "./files/fifoAdd";
+    mkfifo(fifoAddPath, 0666);
+    int fdWright = open(fifoAddPath, O_WRONLY);
+
+    for (int i = 0; i < bdd->nbJeux; i++)
+    {
+        int size = strlen(bdd->tabJeu[i].code);
+        write(fdWright, bdd->tabJeu[i].nomJeu, 25);
+        write(fdWright, &size, sizeof(int));
+        write(fdWright, bdd->tabJeu[i].code, size);
+    }
+    close(fdWright);
+
+    int fdRead = open(fifoAddPath, O_RDONLY);
+    size_t size;
+
+    read(fdRead, &bdd->nbJeux, sizeof(int));
+    for (int i = 0; i < bdd->nbJeux; i++)
+    {
+        read(fdRead, bdd->tabJeu[i].nomJeu, 25);
+        read(fdRead, &size, sizeof(int));
+        bdd->tabJeu[i].code = malloc(size * sizeof(char));
+        read(fdRead, bdd->tabJeu[i].code, size);
+    }
+
+    close(fdRead);
+
+    wait(NULL);
 }
+
+void callAfficheJeuServeur(BaseDeDonnees *bdd)
+{
+    if (fork() == 0)
+    {
+        char string[100];
+        sprintf(string, "./bin/afficheJeuServeur %d", bdd->nbJeux);
+        system(string);
+        exit(0);
+    }
+    char *fifoPath = "./files/fifoShow";
+    mkfifo(fifoPath, 0666);
+    int fd = open(fifoPath, O_WRONLY);
+    for (size_t i = 0; i < bdd->nbJeux; i++)
+    {
+        int size = strlen(bdd->tabJeu[i].code);
+        write(fd, bdd->tabJeu[i].nomJeu, 25);
+        write(fd, &size, sizeof(int));
+        write(fd, bdd->tabJeu[i].code, size);
+    }
+    close(fd);
+    wait(NULL);
+}
+
 int main()
 {
     BaseDeDonnees bdd = {NULL, .nbJeux = 0};
@@ -65,32 +70,13 @@ int main()
     // DemandeOperation exist = {EXISTE, "Echec", "http://echecetmat.com", 1};
     DemandeOperation ajoutGo = {AJOUT, "Go", "http:goettic.com", 1};
     DemandeOperation ajoutOthello = {AJOUT, "Othello", "http:oterleau.com", 1};
-
-    ajouterJeu(&bdd, ajoutGo.nomJeu, ajoutGo.param);
-    ajouterJeu(&bdd, ajoutOthello.nomJeu, ajoutOthello.param);
     // DemandeOperation fight = {COMBAT, "Echec", "", 0};
     // DemandeOperation afficheJeu = {NBRE, "Go", "", 1};
     // DemandeOperation lanceJeu = {LANCE, "Othello", "", 0};
-    pid_t pid = fork();
-    if (pid == 0)
-    {
-        char string[100];
-        sprintf(string, "./bin/afficheJeuServeur %d", bdd.nbJeux);
-        system(string);
-        exit(0);
-    }
-    char *fifoPath = "./files/fifo";
-    mkfifo(fifoPath, 0666);
-    int fd = open(fifoPath, O_WRONLY);
-    for (size_t i = 0; i < bdd.nbJeux; i++)
-    {
-        int size = strlen(bdd.tabJeu[i].code);
-        write(fd, bdd.tabJeu[i].nomJeu, 25);
-        write(fd, &size, sizeof(int));
-        write(fd, bdd.tabJeu[i].code, size);
-    }
-    close(fd);
-    wait(NULL);
+
+    callAjoutJeuServeur(&bdd, ajoutGo);
+    callAjoutJeuServeur(&bdd, ajoutOthello);
+    callAfficheJeuServeur(&bdd);
 
     exit(0);
 }

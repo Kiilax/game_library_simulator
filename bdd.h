@@ -38,12 +38,4 @@ typedef struct
     int flag;        // 0 par défaut : contiendra des informations sur la demande elle-même (vu plus tard)
 } DemandeOperation;
 
-int chercheJeu(BaseDeDonnees *bdd, char *nomJeu);
-int afficheNbJeuxTelecharges(BaseDeDonnees *bdd);
-int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse);
-int supprimerJeu(BaseDeDonnees *bdd, char *nomJeu);
-
-void simulerCombat(BaseDeDonnees *bdd, char *nomJeu);
-void lancerJeu(BaseDeDonnees *bdd, char *nomJeu);
-
 #endif
