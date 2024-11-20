@@ -212,6 +212,37 @@ void callSimuleCombatServeur(BaseDeDonnees *bdd, DemandeOperation combat)
     wait(NULL);
 }
 
+void callLanceJeuServeur(BaseDeDonnees *bdd, DemandeOperation lance)
+{
+    if (fork() == 0)
+    {
+        // Préparer le chemin de l'exécutable
+        char *execPath = "./bin/lancerJeuServeur";
+
+        // Construire les arguments
+        char nbJeuxStr[10];
+        sprintf(nbJeuxStr, "%d", bdd->nbJeux); // Convertir bdd->nbJeux en chaîne
+
+        char *args[] = {
+            execPath,     // Chemin de l'exécutable
+            nbJeuxStr,    // Argument 1 : nombre de jeux
+            lance.nomJeu, // Argument 2 : nom du jeu à lancer
+            NULL          // Terminaison du tableau d'arguments
+        };
+
+        // Exécuter le programme
+        if (execv(execPath, args) == -1)
+        {
+            perror("execv error");
+            exit(EXIT_FAILURE);
+        }
+    }
+    char pipe[50];
+    sprintf(pipe, "./files/fifoLaunch%s", lance.nomJeu);
+    writeToServeur(bdd, pipe);
+    wait(NULL);
+}
+
 int main()
 {
     BaseDeDonnees bdd = {NULL, .nbJeux = 0};
@@ -222,7 +253,7 @@ int main()
     DemandeOperation supprGo = {SUPPR, "Go", "", 0};
     DemandeOperation fight = {COMBAT, "Othello", "", 0};
     DemandeOperation afficheJeu = {NBRE, "Othello", "", 1};
-    // DemandeOperation lanceJeu = {LANCE, "Othello", "", 0};
+    DemandeOperation lanceJeu = {LANCE, "Othello", "", 0};
 
     callAjoutJeuServeur(&bdd, ajoutGo);
     callAjoutJeuServeur(&bdd, ajoutOthello);
@@ -231,6 +262,7 @@ int main()
     callAfficheJeuServeur(&bdd);
     callChercheJeuServeur(&bdd, afficheJeu);
     callSimuleCombatServeur(&bdd, fight);
+    callLanceJeuServeur(&bdd, lanceJeu);
 
     return 0;
 }
