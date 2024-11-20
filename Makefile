@@ -12,7 +12,7 @@ all: $(EXEC)
 $(BIN_DIR)/%: $(OBJ_DIR)/%.o
 	mkdir -p $(BIN_DIR)
 	mkdir -p files
-	$(CC) $< -o $@
+	$(CC) $< -g -o $@
 
 $(OBJ_DIR)/%.o: %.c bdd.h
 	mkdir -p $(OBJ_DIR)

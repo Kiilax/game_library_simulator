@@ -1,5 +1,40 @@
 #include "bdd.h"
 
+void writeToServeur(BaseDeDonnees *bdd, char *fifoPath)
+{
+    int fdWrite = open(fifoPath, O_WRONLY);
+    write(fdWrite, &bdd->nbJeux, sizeof(int));
+    for (size_t i = 0; i < bdd->nbJeux; i++)
+    {
+        size_t size = strlen(bdd->tabJeu[i].code);
+        write(fdWrite, bdd->tabJeu[i].nomJeu, 25);
+        write(fdWrite, &size, sizeof(size_t));
+        for (int j = 0; j < size; j++)
+        {
+            write(fdWrite, &bdd->tabJeu[i].code[j], 1);
+        }
+    }
+    close(fdWrite);
+}
+
+void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
+{
+    mkfifo(fifoPath, 0666);
+    int fdRead = open(fifoPath, O_RDONLY);
+    for (int i = 0; i < bdd->nbJeux; i++)
+    {
+        size_t size;
+        read(fdRead, bdd->tabJeu[i].nomJeu, 25);
+        read(fdRead, &size, sizeof(size_t));
+        bdd->tabJeu[i].code = malloc((size) * sizeof(char));
+        for (int j = 0; j < size; j++)
+        {
+            read(fdRead, &bdd->tabJeu[i].code[j], 1);
+        }
+    }
+    close(fdRead);
+}
+
 int supprimerJeu(BaseDeDonnees *bdd, char *nomJeu)
 {
     for (int i = 0; i < bdd->nbJeux; i++)
@@ -22,7 +57,23 @@ int supprimerJeu(BaseDeDonnees *bdd, char *nomJeu)
     return -1;
 }
 
-int main()
+int main(int argc, char *argv[])
 {
+    if (argc != 3)
+    {
+        printf("Usage : %s nbJeux nomJeuSuppr\n", argv[0]);
+        return -1;
+    }
+
+    BaseDeDonnees bdd = {NULL, 0};
+    bdd.nbJeux = atoi(argv[1]);
+    char *nomNouvJeu = argv[2];
+    char fifoPath[50];
+    sprintf(fifoPath, "./files/fifoDelete%s", nomNouvJeu);
+
+    readFromServeur(&bdd, fifoPath);
+    supprimerJeu(&bdd, argv[2]);
+    writeToServeur(&bdd, fifoPath);
+
     return 0;
 }

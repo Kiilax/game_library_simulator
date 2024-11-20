@@ -1,41 +1,124 @@
 #include "bdd.h"
 
-void callAjoutJeuServeur(BaseDeDonnees *bdd, DemandeOperation ajout)
+void writeToServeur(BaseDeDonnees *bdd, char *fifoPath)
 {
-    if (fork() == 0)
+    if (mkfifo(fifoPath, 0666) == -1 && errno != EEXIST)
     {
-        char string[500];
-        sprintf(string, "./bin/ajoutJeuServeur %d %s %s", bdd->nbJeux, ajout.nomJeu, ajout.param);
-        system(string);
-        exit(0);
+        perror("mkfifo error");
+        exit(EXIT_FAILURE);
     }
-
-    char *fifoAddPath = "./files/fifoAdd";
-    mkfifo(fifoAddPath, 0666);
-    int fdWrite = open(fifoAddPath, O_WRONLY);
-
+    int fdWrite = open(fifoPath, O_WRONLY);
+    if (fdWrite == -1)
+    {
+        perror("open error");
+        exit(EXIT_FAILURE);
+    }
     for (int i = 0; i < bdd->nbJeux; i++)
     {
-        int size = strlen(bdd->tabJeu[i].code);
+        if (bdd->tabJeu[i].code == NULL)
+        {
+            fprintf(stderr, "Erreur : le champ code de %s est NULL\n", bdd->tabJeu[i].nomJeu);
+            continue; // Ignore ce jeu
+        }
+        size_t size = strlen(bdd->tabJeu[i].code);
         write(fdWrite, bdd->tabJeu[i].nomJeu, 25);
-        write(fdWrite, &size, sizeof(int));
-        write(fdWrite, bdd->tabJeu[i].code, size);
+        write(fdWrite, &size, sizeof(size_t));
+        for (int j = 0; j < size; j++)
+        {
+            write(fdWrite, &bdd->tabJeu[i].code[j], 1);
+        }
     }
     close(fdWrite);
+}
 
-    int fdRead = open(fifoAddPath, O_RDONLY);
-    size_t size;
+void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
+{
+    if (mkfifo(fifoPath, 0666) == -1 && errno != EEXIST)
+    {
+        perror("mkfifo error");
+        exit(EXIT_FAILURE);
+    }
+    int fdRead = open(fifoPath, O_RDONLY);
 
     read(fdRead, &bdd->nbJeux, sizeof(int));
     for (int i = 0; i < bdd->nbJeux; i++)
     {
+        size_t size;
         read(fdRead, bdd->tabJeu[i].nomJeu, 25);
-        read(fdRead, &size, sizeof(int));
-        bdd->tabJeu[i].code = malloc(size * sizeof(char));
-        read(fdRead, bdd->tabJeu[i].code, size);
+        read(fdRead, &size, sizeof(size_t));
+        bdd->tabJeu[i].code = malloc((size) * sizeof(char));
+        for (int j = 0; j < size; j++)
+        {
+            read(fdRead, &bdd->tabJeu[i].code[j], 1);
+        }
     }
 
     close(fdRead);
+}
+
+void callAjoutJeuServeur(BaseDeDonnees *bdd, DemandeOperation ajout)
+{
+
+    if (fork() == 0)
+    {
+        // Préparer le chemin de l'exécutable
+        char *execPath = "./bin/ajoutJeuServeur";
+
+        // Construire les arguments
+        char nbJeuxStr[10];
+        sprintf(nbJeuxStr, "%d", bdd->nbJeux); // Convertir bdd->nbJeux en chaîne
+
+        char *args[] = {
+            execPath,     // Chemin de l'exécutable
+            nbJeuxStr,    // Argument 1 : nombre de jeux
+            ajout.nomJeu, // Argument 2 : nom du jeu
+            ajout.param,  // Argument 3 : paramètre additionnel
+            NULL          // Terminaison du tableau d'arguments
+        };
+        // Exécuter le programme
+        if (execv(execPath, args) == -1)
+        {
+            perror("execv error");
+            exit(EXIT_FAILURE);
+        }
+    }
+    char pipe[50];
+    sprintf(pipe, "./files/fifoAdd%s", ajout.nomJeu);
+    writeToServeur(bdd, pipe);
+    readFromServeur(bdd, pipe);
+    wait(NULL);
+}
+
+void callSupprimerJeuServeur(BaseDeDonnees *bdd, DemandeOperation suppr)
+{
+    if (fork() == 0)
+    {
+        // Préparer le chemin de l'exécutable
+        char *execPath = "./bin/supprimerJeuServeur";
+
+        // Construire les arguments
+        char nbJeuxStr[10];
+        sprintf(nbJeuxStr, "%d", bdd->nbJeux); // Convertir bdd->nbJeux en chaîne
+
+        char *args[] = {
+            execPath,     // Chemin de l'exécutable
+            nbJeuxStr,    // Argument 1 : nombre de jeux
+            suppr.nomJeu, // Argument 2 : nom du jeu à supprimer
+            NULL          // Terminaison du tableau d'arguments
+        };
+
+        // Exécuter le programme
+        if (execv(execPath, args) == -1)
+        {
+            perror("execv error");
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    char pipe[50];
+    sprintf(pipe, "./files/fifoDelete%s", suppr.nomJeu);
+    writeToServeur(bdd, pipe);
+    readFromServeur(bdd, pipe);
 
     wait(NULL);
 }
@@ -44,22 +127,26 @@ void callAfficheJeuServeur(BaseDeDonnees *bdd)
 {
     if (fork() == 0)
     {
-        char string[100];
-        sprintf(string, "./bin/afficheJeuServeur %d", bdd->nbJeux);
-        system(string);
-        exit(0);
+        // Préparer le chemin de l'exécutable
+        char *execPath = "./bin/afficheJeuServeur";
+
+        // Construire les arguments
+        char nbJeuxStr[10];
+        sprintf(nbJeuxStr, "%d", bdd->nbJeux); // Convertir bdd->nbJeux en chaîne
+
+        char *args[] = {
+            execPath,  // Chemin de l'exécutable
+            nbJeuxStr, // Argument 1 : nombre de jeux
+            NULL       // Terminaison du tableau d'arguments
+        };
+        // Exécuter le programme
+        if (execv(execPath, args) == -1)
+        {
+            perror("execv error");
+            exit(EXIT_FAILURE);
+        }
     }
-    char *fifoPath = "./files/fifoShow";
-    mkfifo(fifoPath, 0666);
-    int fdWrite = open(fifoPath, O_WRONLY);
-    for (size_t i = 0; i < bdd->nbJeux; i++)
-    {
-        int size = strlen(bdd->tabJeu[i].code);
-        write(fdWrite, bdd->tabJeu[i].nomJeu, 25);
-        write(fdWrite, &size, sizeof(int));
-        write(fdWrite, bdd->tabJeu[i].code, size);
-    }
-    close(fdWrite);
+    writeToServeur(bdd, "./files/fifoShow");
     wait(NULL);
 }
 
@@ -70,6 +157,7 @@ int main()
     // DemandeOperation exist = {EXISTE, "Echec", "http://echecetmat.com", 1};
     DemandeOperation ajoutGo = {AJOUT, "Go", "http:goettic.com", 1};
     DemandeOperation ajoutOthello = {AJOUT, "Othello", "http:oterleau.com", 1};
+    DemandeOperation supprGo = {SUPPR, "Go", "", 0};
     // DemandeOperation fight = {COMBAT, "Echec", "", 0};
     // DemandeOperation afficheJeu = {NBRE, "Go", "", 1};
     // DemandeOperation lanceJeu = {LANCE, "Othello", "", 0};
@@ -77,6 +165,8 @@ int main()
     callAjoutJeuServeur(&bdd, ajoutGo);
     callAjoutJeuServeur(&bdd, ajoutOthello);
     callAfficheJeuServeur(&bdd);
+    callSupprimerJeuServeur(&bdd, supprGo);
+    callAfficheJeuServeur(&bdd);
 
-    exit(0);
+    return 0;
 }

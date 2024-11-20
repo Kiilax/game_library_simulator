@@ -1,5 +1,40 @@
 #include "bdd.h"
 
+void writeToServeur(BaseDeDonnees *bdd, char *fifoPath)
+{
+    int fdWrite = open(fifoPath, O_WRONLY);
+    write(fdWrite, &bdd->nbJeux, sizeof(int));
+    for (size_t i = 0; i < bdd->nbJeux; i++)
+    {
+        size_t size = strlen(bdd->tabJeu[i].code);
+        write(fdWrite, bdd->tabJeu[i].nomJeu, 25);
+        write(fdWrite, &size, sizeof(size_t));
+        for (int j = 0; j < size; j++)
+        {
+            write(fdWrite, &bdd->tabJeu[i].code[j], 1);
+        }
+    }
+    close(fdWrite);
+}
+
+void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
+{
+    mkfifo(fifoPath, 0666);
+    int fdRead = open(fifoPath, O_RDONLY);
+    for (size_t i = 0; i < bdd->nbJeux; i++)
+    {
+        size_t size;
+        read(fdRead, bdd->tabJeu[i].nomJeu, 25);
+        read(fdRead, &size, sizeof(size_t));
+        bdd->tabJeu[i].code = malloc((size) * sizeof(char));
+        for (int j = 0; j < size; j++)
+        {
+            read(fdRead, &bdd->tabJeu[i].code[j], 1);
+        }
+    }
+    close(fdRead);
+}
+
 int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
 {
     if (bdd->nbJeux < 100)
@@ -13,8 +48,9 @@ int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
 
         for (int i = 0; i < taille; i++)
         {
-            bdd->tabJeu[bdd->nbJeux].code[i] = 's'; // Allocation de la mémoire pour le code
+            bdd->tabJeu[bdd->nbJeux].code[i] = '*'; // Allocation de la mémoire pour le code
         }
+        bdd->tabJeu[bdd->nbJeux].code[taille] = '\0';
         if (bdd->tabJeu[bdd->nbJeux].code == NULL)
         {
             printf("Erreur d'allocation de mémoire\n");
@@ -44,32 +80,12 @@ int main(int argc, char *argv[])
     bdd.nbJeux = atoi(argv[1]);
     char *nomNouvJeu = argv[2];
     char *codeNouvJeu = argv[3];
+    char fifoPath[50];
+    sprintf(fifoPath, "./files/fifoAdd%s", nomNouvJeu);
 
-    char *fifoPath = "./files/fifoAdd";
-    mkfifo(fifoPath, 0666);
-    int fdRead = open(fifoPath, O_RDONLY);
-    for (size_t i = 0; i < bdd.nbJeux; i++)
-    {
-        size_t size;
-        read(fdRead, bdd.tabJeu[i].nomJeu, 25);
-        read(fdRead, &size, sizeof(int));
-        bdd.tabJeu[i].code = malloc(size * sizeof(char));
-        read(fdRead, bdd.tabJeu[i].code, size);
-    }
-    close(fdRead);
-
+    readFromServeur(&bdd, fifoPath);
     printf("Taille du jeu : %d\n", ajouterJeu(&bdd, nomNouvJeu, codeNouvJeu));
-
-    int fdWrite = open(fifoPath, O_WRONLY);
-    write(fdWrite, &bdd.nbJeux, sizeof(int));
-    for (size_t i = 0; i < bdd.nbJeux; i++)
-    {
-        int size = strlen(bdd.tabJeu[i].code);
-        write(fdWrite, bdd.tabJeu[i].nomJeu, 25);
-        write(fdWrite, &size, sizeof(int));
-        write(fdWrite, bdd.tabJeu[i].code, size);
-    }
-    close(fdWrite);
+    writeToServeur(&bdd, fifoPath);
 
     return 0;
 }
