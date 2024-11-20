@@ -41,14 +41,15 @@ int supprimerJeu(BaseDeDonnees *bdd, char *nomJeu)
     {
         if (strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0)
         {
-            sleep(2);
             int taille = strlen(bdd->tabJeu[i].code);
+            printf("Suppression du jeu %s de taille %d\n", nomJeu, taille);
             free(bdd->tabJeu[i].code); // Libération de la mémoire
             for (int j = i; j < bdd->nbJeux - 1; j++)
             {
                 bdd->tabJeu[j] = bdd->tabJeu[j + 1]; // Décalage des jeux
             }
             bdd->nbJeux--;
+            sleep(2);
             printf("Jeu %s supprimé\n", nomJeu);
             return taille;
         }

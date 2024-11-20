@@ -150,6 +150,37 @@ void callAfficheJeuServeur(BaseDeDonnees *bdd)
     wait(NULL);
 }
 
+void callChercheJeuServeur(BaseDeDonnees *bdd, DemandeOperation cherche)
+{
+    if (fork() == 0)
+    {
+        // Préparer le chemin de l'exécutable
+        char *execPath = "./bin/chercheJeuServeur";
+
+        // Construire les arguments
+        char nbJeuxStr[10];
+        sprintf(nbJeuxStr, "%d", bdd->nbJeux); // Convertir bdd->nbJeux en chaîne
+
+        char *args[] = {
+            execPath,       // Chemin de l'exécutable
+            nbJeuxStr,      // Argument 1 : nombre de jeux
+            cherche.nomJeu, // Argument 2 : nom du jeu à chercher
+            NULL            // Terminaison du tableau d'arguments
+        };
+
+        // Exécuter le programme
+        if (execv(execPath, args) == -1)
+        {
+            perror("execv error");
+            exit(EXIT_FAILURE);
+        }
+    }
+    char pipe[50];
+    sprintf(pipe, "./files/fifoSearch%s", cherche.nomJeu);
+    writeToServeur(bdd, pipe);
+    wait(NULL);
+}
+
 int main()
 {
     BaseDeDonnees bdd = {NULL, .nbJeux = 0};
@@ -159,7 +190,7 @@ int main()
     DemandeOperation ajoutOthello = {AJOUT, "Othello", "http:oterleau.com", 1};
     DemandeOperation supprGo = {SUPPR, "Go", "", 0};
     // DemandeOperation fight = {COMBAT, "Echec", "", 0};
-    // DemandeOperation afficheJeu = {NBRE, "Go", "", 1};
+    DemandeOperation afficheJeu = {NBRE, "Othello", "", 1};
     // DemandeOperation lanceJeu = {LANCE, "Othello", "", 0};
 
     callAjoutJeuServeur(&bdd, ajoutGo);
@@ -167,6 +198,7 @@ int main()
     callAfficheJeuServeur(&bdd);
     callSupprimerJeuServeur(&bdd, supprGo);
     callAfficheJeuServeur(&bdd);
+    callChercheJeuServeur(&bdd, afficheJeu);
 
     return 0;
 }
