@@ -123,7 +123,7 @@ void callSupprimerJeuServeur(BaseDeDonnees *bdd, DemandeOperation suppr)
     wait(NULL);
 }
 
-void callAfficheJeuServeur(BaseDeDonnees *bdd)
+void callAfficheJeuServeur(BaseDeDonnees *bdd, DemandeOperation affiche)
 {
     if (fork() == 0)
     {
@@ -147,7 +147,11 @@ void callAfficheJeuServeur(BaseDeDonnees *bdd)
         }
     }
     writeToServeur(bdd, "./files/fifoShow");
-    wait(NULL);
+
+    if (affiche.flag == BLOC)
+    {
+        wait(NULL);
+    }
 }
 
 void callChercheJeuServeur(BaseDeDonnees *bdd, DemandeOperation cherche)
@@ -178,7 +182,11 @@ void callChercheJeuServeur(BaseDeDonnees *bdd, DemandeOperation cherche)
     char pipe[50];
     sprintf(pipe, "./files/fifoSearch%s", cherche.nomJeu);
     writeToServeur(bdd, pipe);
-    wait(NULL);
+
+    if (cherche.flag == BLOC)
+    {
+        wait(NULL);
+    }
 }
 
 void callSimuleCombatServeur(BaseDeDonnees *bdd, DemandeOperation combat)
@@ -209,7 +217,11 @@ void callSimuleCombatServeur(BaseDeDonnees *bdd, DemandeOperation combat)
     char pipe[50];
     sprintf(pipe, "./files/fifoSimule%s", combat.nomJeu);
     writeToServeur(bdd, pipe);
-    wait(NULL);
+
+    if (combat.flag == BLOC)
+    {
+        wait(NULL);
+    }
 }
 
 void callLanceJeuServeur(BaseDeDonnees *bdd, DemandeOperation lance)
@@ -240,29 +252,38 @@ void callLanceJeuServeur(BaseDeDonnees *bdd, DemandeOperation lance)
     char pipe[50];
     sprintf(pipe, "./files/fifoLaunch%s", lance.nomJeu);
     writeToServeur(bdd, pipe);
-    wait(NULL);
+
+    if (lance.flag == BLOC)
+    {
+        wait(NULL);
+    }
 }
 
 int main()
 {
+    system("clear");
     BaseDeDonnees bdd = {NULL, .nbJeux = 0};
 
-    // DemandeOperation exist = {EXISTE, "Echec", "http://echecetmat.com", 1};
-    DemandeOperation ajoutGo = {AJOUT, "Go", "http:goettic.com", 1};
-    DemandeOperation ajoutOthello = {AJOUT, "Othello", "http:oterleau.com", 1};
-    DemandeOperation supprGo = {SUPPR, "Go", "", 0};
-    DemandeOperation fight = {COMBAT, "Othello", "", 0};
-    DemandeOperation afficheJeu = {NBRE, "Othello", "", 1};
-    DemandeOperation lanceJeu = {LANCE, "Othello", "", 0};
+    DemandeOperation exist = {EXISTE, "Othello", "http://echecetmat.com", BLOC};
+    DemandeOperation ajoutGo = {AJOUT, "Go", "http:goettic.com", BLOC};
+    DemandeOperation ajoutOthello = {AJOUT, "Othello", "http:oterleau.com", BLOC};
+    DemandeOperation supprGo = {SUPPR, "Go", "", BLOC};
+    DemandeOperation fight = {COMBAT, "Othello", "", NON_BLOC};
+    DemandeOperation afficheJeu = {NBRE, "", "", NON_BLOC};
+    DemandeOperation lanceJeu = {LANCE, "Othello", "", NON_BLOC};
 
     callAjoutJeuServeur(&bdd, ajoutGo);
     callAjoutJeuServeur(&bdd, ajoutOthello);
-    callAfficheJeuServeur(&bdd);
+    callAfficheJeuServeur(&bdd, afficheJeu);
     callSupprimerJeuServeur(&bdd, supprGo);
-    callAfficheJeuServeur(&bdd);
-    callChercheJeuServeur(&bdd, afficheJeu);
+    callAfficheJeuServeur(&bdd, afficheJeu);
+    callChercheJeuServeur(&bdd, exist);
     callSimuleCombatServeur(&bdd, fight);
     callLanceJeuServeur(&bdd, lanceJeu);
+
+    int status;
+    while (wait(&status) > 0)
+        printf("\033[1;35mOpération terminé\033[0m\n");
 
     return 0;
 }

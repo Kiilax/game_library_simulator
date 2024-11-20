@@ -24,21 +24,21 @@ void simulerCombat(BaseDeDonnees *bdd, char *nomJeu)
     {
         if (strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0)
         {
-            printf("Combat en cours...\n");
-            sleep(20);
+            printf("\033[1;33mCombat en cours...\033[0m\n");
+            sleep(3);
             srand(time(NULL));
             if (rand() % 2 == 0)
             {
-                printf("Joueur 1 a gagné\n");
+                printf("\033[1;32mJoueur 1 a gagné\033[0m\n");
             }
             else
             {
-                printf("Joueur 2 a gagné\n");
+                printf("\033[1;32mJoueur 2 a gagné\033[0m\n");
             }
             return;
         }
     }
-    printf("Jeu non trouvé\n");
+    printf("\033[1;31mJeu non trouvé\033[0m\n");
 }
 
 int main(int argc, char *argv[])

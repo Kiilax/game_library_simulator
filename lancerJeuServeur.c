@@ -24,21 +24,21 @@ void lancerJeu(BaseDeDonnees *bdd, char *nomJeu)
     {
         if (strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0)
         {
-            printf("Lancement du jeu %s\n", nomJeu);
+            printf("\033[1;33mLancement du jeu %s\033[0m\n", nomJeu);
             scanf("%*c");
             srand(time(NULL));
             if (rand() % 2 == 0)
             {
-                printf("Vous avez gagné\n");
+                printf("\033[1;32mVous avez gagné\033[0m\n");
             }
             else
             {
-                printf("Le serveur a gagné\n");
+                printf("\033[1;32mLe serveur a gagné\033[0m\n");
             }
             return;
         }
     }
-    printf("Jeu non trouvé\n");
+    printf("\033[1;31mJeu non trouvé\033[0m\n");
 }
 
 int main(int argc, char *argv[])
