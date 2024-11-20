@@ -44,14 +44,16 @@ Voilà le plan du projet actuellement :
 - **Si les opérations sont bloquantes :** la fonction `executeDemande`qui s'occupe de créer les threads attendra qu'ils aient fini avant de continuer.
 - **Si elles sont non-bloquantes :** une fois le thread créé, la fonction `executeDemande`ne l'attend pas et va stocker le thread dans une structure de threads et c'est à la fin du programme qu'une boucle va lire la structure et s'occuper de tous les attendre avant de s'arrêter.
 
-## V2 _(V2.a pratiquement fini)_
+## V2 _(V2.a fini)_
 
-**V2.a :** Simon est dessus.
+**V2.a :** FINI
 
 - plusieurs classes ont été créées : `ajoutJeuServeur.c`, `afficheJeuServeur.c`, `lanceJeuServeur.c`, `supprimeJeuServeur.c`, `simuleJeuServeur.c`, `chercheJeuServeur.c`
 - `bdd.c` a été supprimée
 - On se sert de `fork()` pour appeler les autres serveurs avec la commande `system()`
-- **Classes déjà finies** : toutes. Il faudra simplement rendre les fonctions non-bloquantes.
+- On transmet les informations nécessaires à chaque serveur via des pipes (en général la base de données)
+
+**V2.b :** A FAIRE
 
 ## V3 _(il faudra attendre S32 pour les sockets)_
 
