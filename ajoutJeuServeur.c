@@ -4,12 +4,12 @@ void writeToServeur(BaseDeDonnees *bdd, char *fifoPath)
 {
     int fdWrite = open(fifoPath, O_WRONLY);
     write(fdWrite, &bdd->nbJeux, sizeof(int));
-    for (size_t i = 0; i < bdd->nbJeux; i++)
+    for (int i = 0; i < bdd->nbJeux; i++)
     {
         size_t size = strlen(bdd->tabJeu[i].code);
         write(fdWrite, bdd->tabJeu[i].nomJeu, 25);
         write(fdWrite, &size, sizeof(size_t));
-        for (int j = 0; j < size; j++)
+        for (size_t j = 0; j < size; j++)
         {
             write(fdWrite, &bdd->tabJeu[i].code[j], 1);
         }
@@ -21,13 +21,13 @@ void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
 {
     mkfifo(fifoPath, 0666);
     int fdRead = open(fifoPath, O_RDONLY);
-    for (size_t i = 0; i < bdd->nbJeux; i++)
+    for (int i = 0; i < bdd->nbJeux; i++)
     {
         size_t size;
         read(fdRead, bdd->tabJeu[i].nomJeu, 25);
         read(fdRead, &size, sizeof(size_t));
         bdd->tabJeu[i].code = malloc((size) * sizeof(char));
-        for (int j = 0; j < size; j++)
+        for (size_t j = 0; j < size; j++)
         {
             read(fdRead, &bdd->tabJeu[i].code[j], 1);
         }
@@ -44,7 +44,7 @@ int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
 
         strcpy(bdd->tabJeu[bdd->nbJeux].nomJeu, nomJeu); // Copie du nom du jeu
 
-        bdd->tabJeu[bdd->nbJeux].code = malloc(taille * sizeof(char));
+        bdd->tabJeu[bdd->nbJeux].code = malloc((taille + 1) * sizeof(char));
 
         for (int i = 0; i < taille; i++)
         {
@@ -76,7 +76,12 @@ int main(int argc, char *argv[])
         return -1;
     }
 
-    BaseDeDonnees bdd = {NULL, 0};
+    BaseDeDonnees bdd;
+    if (bdd.tabJeu == NULL)
+    {
+        perror("malloc error");
+        exit(EXIT_FAILURE);
+    }
     bdd.nbJeux = atoi(argv[1]);
     char *nomNouvJeu = argv[2];
     char *codeNouvJeu = argv[3];
@@ -86,6 +91,12 @@ int main(int argc, char *argv[])
     readFromServeur(&bdd, fifoPath);
     printf("Taille du jeu : %d\n", ajouterJeu(&bdd, nomNouvJeu, codeNouvJeu));
     writeToServeur(&bdd, fifoPath);
+
+    for (int i = 0; i < bdd.nbJeux; i++)
+    {
+        free(bdd.tabJeu[i].code);
+    }
+    unlink(fifoPath);
 
     return 0;
 }

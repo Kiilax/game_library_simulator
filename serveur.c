@@ -23,7 +23,7 @@ void writeToServeur(BaseDeDonnees *bdd, char *fifoPath)
         size_t size = strlen(bdd->tabJeu[i].code);
         write(fdWrite, bdd->tabJeu[i].nomJeu, 25);
         write(fdWrite, &size, sizeof(size_t));
-        for (int j = 0; j < size; j++)
+        for (size_t j = 0; j < size; j++)
         {
             write(fdWrite, &bdd->tabJeu[i].code[j], 1);
         }
@@ -47,7 +47,7 @@ void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
         read(fdRead, bdd->tabJeu[i].nomJeu, 25);
         read(fdRead, &size, sizeof(size_t));
         bdd->tabJeu[i].code = malloc((size) * sizeof(char));
-        for (int j = 0; j < size; j++)
+        for (size_t j = 0; j < size; j++)
         {
             read(fdRead, &bdd->tabJeu[i].code[j], 1);
         }
@@ -87,6 +87,8 @@ void callAjoutJeuServeur(BaseDeDonnees *bdd, DemandeOperation ajout)
     writeToServeur(bdd, pipe);
     readFromServeur(bdd, pipe);
     wait(NULL);
+
+    unlink(pipe);
 }
 
 void callSupprimerJeuServeur(BaseDeDonnees *bdd, DemandeOperation suppr)
@@ -121,6 +123,8 @@ void callSupprimerJeuServeur(BaseDeDonnees *bdd, DemandeOperation suppr)
     readFromServeur(bdd, pipe);
 
     wait(NULL);
+
+    unlink(pipe);
 }
 
 void callAfficheJeuServeur(BaseDeDonnees *bdd, DemandeOperation affiche)
@@ -152,6 +156,8 @@ void callAfficheJeuServeur(BaseDeDonnees *bdd, DemandeOperation affiche)
     {
         wait(NULL);
     }
+
+    unlink("./files/fifoShow");
 }
 
 void callChercheJeuServeur(BaseDeDonnees *bdd, DemandeOperation cherche)
@@ -187,6 +193,8 @@ void callChercheJeuServeur(BaseDeDonnees *bdd, DemandeOperation cherche)
     {
         wait(NULL);
     }
+
+    unlink(pipe);
 }
 
 void callSimuleCombatServeur(BaseDeDonnees *bdd, DemandeOperation combat)
@@ -222,6 +230,8 @@ void callSimuleCombatServeur(BaseDeDonnees *bdd, DemandeOperation combat)
     {
         wait(NULL);
     }
+
+    unlink(pipe);
 }
 
 void callLanceJeuServeur(BaseDeDonnees *bdd, DemandeOperation lance)
@@ -257,12 +267,20 @@ void callLanceJeuServeur(BaseDeDonnees *bdd, DemandeOperation lance)
     {
         wait(NULL);
     }
+
+    unlink(pipe);
 }
 
 int main()
 {
     system("clear");
-    BaseDeDonnees bdd = {NULL, .nbJeux = 0};
+    BaseDeDonnees bdd;
+    if (bdd.tabJeu == NULL)
+    {
+        perror("malloc error");
+        exit(EXIT_FAILURE);
+    }
+    bdd.nbJeux = 0;
 
     DemandeOperation exist = {EXISTE, "Othello", "http://echecetmat.com", BLOC};
     DemandeOperation ajoutGo = {AJOUT, "Go", "http:goettic.com", BLOC};
@@ -284,6 +302,11 @@ int main()
     int status;
     while (wait(&status) > 0)
         printf("\033[1;35mOpération terminé\033[0m\n");
+
+    for (int i = 0; i < bdd.nbJeux; i++)
+    {
+        free(bdd.tabJeu[i].code);
+    }
 
     return 0;
 }

@@ -4,13 +4,13 @@ void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
 {
     mkfifo(fifoPath, 0666);
     int fdRead = open(fifoPath, O_RDONLY);
-    for (size_t i = 0; i < bdd->nbJeux; i++)
+    for (int i = 0; i < bdd->nbJeux; i++)
     {
         size_t size;
         read(fdRead, bdd->tabJeu[i].nomJeu, 25);
         read(fdRead, &size, sizeof(size_t));
         bdd->tabJeu[i].code = malloc((size) * sizeof(char));
-        for (int j = 0; j < size; j++)
+        for (size_t j = 0; j < size; j++)
         {
             read(fdRead, &bdd->tabJeu[i].code[j], 1);
         }
@@ -45,11 +45,23 @@ int main(int argc, char *argv[])
         printf("Usage : %s nbDeJeux\n", argv[0]);
         return -1;
     }
-    BaseDeDonnees bdd = {NULL, 0};
+    BaseDeDonnees bdd;
+    if (bdd.tabJeu == NULL)
+    {
+        perror("malloc error");
+        exit(EXIT_FAILURE);
+    }
     bdd.nbJeux = atoi(argv[1]);
 
     readFromServeur(&bdd, "./files/fifoShow");
     afficheNbJeuxTelecharges(&bdd);
+
+    for (int i = 0; i < bdd.nbJeux; i++)
+    {
+        free(bdd.tabJeu[i].code);
+    }
+
+    unlink("./files/fifoShow");
 
     return 0;
 }

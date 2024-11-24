@@ -10,7 +10,7 @@ void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
         read(fdRead, bdd->tabJeu[i].nomJeu, 25);
         read(fdRead, &size, sizeof(size_t));
         bdd->tabJeu[i].code = malloc((size) * sizeof(char));
-        for (int j = 0; j < size; j++)
+        for (size_t j = 0; j < size; j++)
         {
             read(fdRead, &bdd->tabJeu[i].code[j], 1);
         }
@@ -39,13 +39,25 @@ int main(int argc, char *argv[])
         printf("Usage : %s nbDeJeux nomJeu\n", argv[0]);
         return -1;
     }
-    BaseDeDonnees bdd = {NULL, 0};
+    BaseDeDonnees bdd;
+    if (bdd.tabJeu == NULL)
+    {
+        perror("malloc error");
+        exit(EXIT_FAILURE);
+    }
     bdd.nbJeux = atoi(argv[1]);
     char fifoPath[50];
     sprintf(fifoPath, "./files/fifoSearch%s", argv[2]);
 
     readFromServeur(&bdd, fifoPath);
     chercheJeu(&bdd, argv[2]);
+
+    for (int i = 0; i < bdd.nbJeux; i++)
+    {
+        free(bdd.tabJeu[i].code);
+    }
+
+    unlink(fifoPath);
 
     return 0;
 }
