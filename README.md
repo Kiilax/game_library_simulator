@@ -35,7 +35,7 @@ Voilà le plan du projet actuellement :
   - la fonction `executeDemande(DemandeOperation demande)`
   - la fonction `main()`
 
-## V1 _(fini)_
+## V1 _(presque fini, il faudrait coder les forks pour V1.a)_
 
 **V1.a :** Si on se sert de fork pour exécuter les tâches en parallèles on se retouve avec un problème majeur. Le fils est incapable de modifier la base de données car il va en faire une copie conforme puis exécuter la requête dedans ce qui fait qu'à la fin du programme, quand celui-ci meurt, la base de données d'origine n'aura jamais été modifiée.
 
@@ -44,12 +44,16 @@ Voilà le plan du projet actuellement :
 - **Si les opérations sont bloquantes :** la fonction `executeDemande`qui s'occupe de créer les threads attendra qu'ils aient fini avant de continuer.
 - **Si elles sont non-bloquantes :** une fois le thread créé, la fonction `executeDemande`ne l'attend pas et va stocker le thread dans une structure de threads et c'est à la fin du programme qu'une boucle va lire la structure et s'occuper de tous les attendre avant de s'arrêter.
 
-## V2 _(en cours)_
+## V2 _(V2.a fini)_
 
-- Simon est dessus, plusieurs classes ont été créées : `combatServeur.c`, etc...
+**V2.a :** FINI
+
+- plusieurs classes ont été créées : `ajoutJeuServeur.c`, `afficheJeuServeur.c`, `lanceJeuServeur.c`, `supprimeJeuServeur.c`, `simuleJeuServeur.c`, `chercheJeuServeur.c`
 - `bdd.c` a été supprimée
-- Il faudra se servir de `fork()`, `execv()` et des `pipes` pour communiquer entre les serveurs
-- Il faudra également mettre le `MakeFile` à jour.
+- On se sert de `fork()` pour appeler les autres serveurs avec la commande `system()`
+- On transmet les informations nécessaires à chaque serveur via des pipes (en général la base de données)
+
+**V2.b :** A FAIRE
 
 ## V3 _(il faudra attendre S32 pour les sockets)_
 
