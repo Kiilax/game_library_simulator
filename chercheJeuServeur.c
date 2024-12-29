@@ -1,5 +1,8 @@
 #include "bdd.h"
 
+/**
+ * Fonction qui lit les données transmises par le serveur à travers un pipe dont le chemin est donné en paramètre et les stocke dans la base de données qui est en paramètre
+ */
 void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
 {
     mkfifo(fifoPath, 0666);
@@ -18,6 +21,11 @@ void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
     close(fdRead);
 }
 
+/**
+ * Fonction qui cherche un jeu dans la base de données
+ * Si le jeu est trouvé, affiche un message et retourne 0
+ * Sinon, affiche un message d'erreur et retourne -1
+ */
 int chercheJeu(BaseDeDonnees *bdd, char *nomJeu)
 {
     for (int i = 0; i < bdd->nbJeux; i++)
@@ -32,6 +40,10 @@ int chercheJeu(BaseDeDonnees *bdd, char *nomJeu)
     return -1;
 }
 
+/**
+ * Fonction principale qui cherche un jeu dans la base de données
+ * Usage : ./chercheJeuServeur nbDeJeux nomJeu
+ */
 int main(int argc, char *argv[])
 {
     if (argc != 3)

@@ -1,5 +1,8 @@
 #include "bdd.h"
 
+/**
+ * Fonction qui lit les données transmises par le serveur à travers un pipe dont le chemin est donné en paramètre et les stocke dans la base de données qui est en paramètre
+ */
 void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
 {
     mkfifo(fifoPath, 0666);
@@ -18,6 +21,10 @@ void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
     close(fdRead);
 }
 
+/**
+ * Fonction qui simule un combat entre deux joueurs
+ * Si le jeu n'est pas trouvé, affiche un message d'erreur
+ */
 void simulerCombat(BaseDeDonnees *bdd, char *nomJeu)
 {
     for (int i = 0; i < bdd->nbJeux; i++)
@@ -41,6 +48,10 @@ void simulerCombat(BaseDeDonnees *bdd, char *nomJeu)
     printf("\033[1;31mJeu non trouvé\033[0m\n");
 }
 
+/**
+ * Fonction principale qui simule un combat
+ * Usage : ./simuleCombatServeur nbDeJeux nomJeu
+ */
 int main(int argc, char *argv[])
 {
     if (argc != 3)

@@ -1,5 +1,8 @@
 #include "bdd.h"
 
+/**
+ * Fonction qui ouvre un pipe dont le chemin est donné en paramètre et transmet les données de la base de données qui est en paramètre
+ */
 void writeToServeur(BaseDeDonnees *bdd, char *fifoPath)
 {
     if (mkfifo(fifoPath, 0666) == -1 && errno != EEXIST)
@@ -31,6 +34,9 @@ void writeToServeur(BaseDeDonnees *bdd, char *fifoPath)
     close(fdWrite);
 }
 
+/**
+ * Fonction qui lit les données transmises par le serveur à travers un pipe dont le chemin est donné en paramètre et les stocke dans la base de données qui est en paramètre
+ */
 void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
 {
     if (mkfifo(fifoPath, 0666) == -1 && errno != EEXIST)
@@ -56,6 +62,10 @@ void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
     close(fdRead);
 }
 
+/**
+ * Fonction qui exécute le programme ajoutJeuServeur en passant les arguments nécessaires à travers des pipes
+ * Opération bloquante
+ */
 void callAjoutJeuServeur(BaseDeDonnees *bdd, DemandeOperation ajout)
 {
 
@@ -91,6 +101,10 @@ void callAjoutJeuServeur(BaseDeDonnees *bdd, DemandeOperation ajout)
     unlink(pipe);
 }
 
+/**
+ * Fonction qui exécute le programme supprimerJeuServeur en passant les arguments nécessaires à travers des pipes
+ * Opération bloquante
+ */
 void callSupprimerJeuServeur(BaseDeDonnees *bdd, DemandeOperation suppr)
 {
     if (fork() == 0)
@@ -127,6 +141,10 @@ void callSupprimerJeuServeur(BaseDeDonnees *bdd, DemandeOperation suppr)
     unlink(pipe);
 }
 
+/**
+ * Fonction qui exécute le programme afficheJeuServeur en passant les arguments nécessaires à travers des pipes
+ * Opération bloquante si le flag est BLOC sinon non bloquante
+ */
 void callAfficheJeuServeur(BaseDeDonnees *bdd, DemandeOperation affiche)
 {
     if (fork() == 0)
@@ -160,6 +178,10 @@ void callAfficheJeuServeur(BaseDeDonnees *bdd, DemandeOperation affiche)
     unlink("./files/fifoShow");
 }
 
+/**
+ * Fonction qui exécute le programme chercheJeuServeur en passant les arguments nécessaires à travers des pipes
+ * Opération bloquante si le flag est BLOC sinon non bloquante
+ */
 void callChercheJeuServeur(BaseDeDonnees *bdd, DemandeOperation cherche)
 {
     if (fork() == 0)
@@ -197,6 +219,10 @@ void callChercheJeuServeur(BaseDeDonnees *bdd, DemandeOperation cherche)
     unlink(pipe);
 }
 
+/**
+ * Fonction qui exécute le programme simuleCombatServeur en passant les arguments nécessaires à travers des pipes
+ * Opération bloquante si le flag est BLOC sinon non bloquante
+ */
 void callSimuleCombatServeur(BaseDeDonnees *bdd, DemandeOperation combat)
 {
     if (fork() == 0)
@@ -234,6 +260,10 @@ void callSimuleCombatServeur(BaseDeDonnees *bdd, DemandeOperation combat)
     unlink(pipe);
 }
 
+/**
+ * Fonction qui exécute le programme lanceJeuServeur en passant les arguments nécessaires à travers des pipes
+ * Opération bloquante si le flag est BLOC sinon non bloquante
+ */
 void callLanceJeuServeur(BaseDeDonnees *bdd, DemandeOperation lance)
 {
     if (fork() == 0)
@@ -271,6 +301,10 @@ void callLanceJeuServeur(BaseDeDonnees *bdd, DemandeOperation lance)
     unlink(pipe);
 }
 
+/**
+ * Fonction principale qui teste les différentes opérations
+ * et attend la fin de leur exécution
+ */
 int main()
 {
     system("clear");

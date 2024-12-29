@@ -1,5 +1,8 @@
 #include "bdd.h"
 
+/**
+ * Fonction qui lit les données transmises par le serveur à travers un pipe dont le chemin est donné en paramètre et les stocke dans la base de données qui est en paramètre
+ */
 void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
 {
     mkfifo(fifoPath, 0666);
@@ -18,6 +21,10 @@ void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
     close(fdRead);
 }
 
+/**
+ * Fonction qui affiche chaque jeu téléchargé et sa taille
+ * Si aucun jeu n'est téléchargé, affiche "Aucun jeu disponible"
+ */
 int afficheNbJeuxTelecharges(BaseDeDonnees *bdd)
 {
     int nbJeuxTelecharges = 0;
@@ -38,6 +45,10 @@ int afficheNbJeuxTelecharges(BaseDeDonnees *bdd)
     return bdd->nbJeux;
 }
 
+/**
+ * Fonction principale qui affiche les jeux téléchargés
+ * Usage : ./afficheJeuServeur nbDeJeux
+ */
 int main(int argc, char *argv[])
 {
     if (argc != 2)

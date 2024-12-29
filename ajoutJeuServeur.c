@@ -1,5 +1,8 @@
 #include "bdd.h"
 
+/**
+ * Fonction qui ouvre un pipe dont le chemin est donné en paramètre et transmet les données de la base de données qui est en paramètre
+ */
 void writeToServeur(BaseDeDonnees *bdd, char *fifoPath)
 {
     int fdWrite = open(fifoPath, O_WRONLY);
@@ -17,6 +20,9 @@ void writeToServeur(BaseDeDonnees *bdd, char *fifoPath)
     close(fdWrite);
 }
 
+/**
+ * Fonction qui lit les données transmises par le serveur à travers un pipe dont le chemin est donné en paramètre et les stocke dans la base de données qui est en paramètre
+ */
 void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
 {
     mkfifo(fifoPath, 0666);
@@ -35,6 +41,10 @@ void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
     close(fdRead);
 }
 
+/**
+ * Fonction qui ajoute un jeu à la base de données
+ * Retourne la taille du code du jeu ajouté
+ */
 int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
 {
     if (bdd->nbJeux < 100)
@@ -68,6 +78,10 @@ int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
     return -1;
 }
 
+/**
+ * Fonction principale qui ajoute un jeu à la base de données
+ * Usage : ./ajoutJeuServeur nbDeJeux nomNouveauJeu codeNouveauJeu
+ */
 int main(int argc, char *argv[])
 {
     if (argc != 4)
