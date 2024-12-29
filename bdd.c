@@ -1,5 +1,9 @@
 #include "bdd.h"
 
+/**
+ * Cherche un jeu dans la base de données
+ * Retourne 0 si le jeu est trouvé, -1 sinon
+ */
 int chercheJeu(BaseDeDonnees *bdd, char *nomJeu)
 {
     for (int i = 0; i < bdd->nbJeux; i++)
@@ -12,6 +16,10 @@ int chercheJeu(BaseDeDonnees *bdd, char *nomJeu)
     return -1;
 }
 
+/**
+ * Affiche chaque jeu de la base de données et retourne le nombre de jeux téléchargés
+ * Retourne -1 si aucun jeu n'a été téléchargé
+ */
 int afficheNbJeuxTelecharges(BaseDeDonnees *bdd)
 {
     int nbJeuxTelecharges = 0;
@@ -31,6 +39,10 @@ int afficheNbJeuxTelecharges(BaseDeDonnees *bdd)
     return nbJeuxTelecharges;
 }
 
+/**
+ * Ajoute un jeu à la base de données et retourne la taille du jeu ajouté
+ * Retourne -1 si la base de données est pleine
+ */
 int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
 {
     if (bdd->nbJeux < 100)
@@ -57,6 +69,10 @@ int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
     return -1;
 }
 
+/**
+ * Supprime un jeu de la base de données et retourne la taille du jeu supprimé
+ * Retourne -1 si le jeu n'est pas trouvé
+ */
 int supprimerJeu(BaseDeDonnees *bdd, char *nomJeu)
 {
     for (int i = 0; i < bdd->nbJeux; i++)
@@ -77,6 +93,9 @@ int supprimerJeu(BaseDeDonnees *bdd, char *nomJeu)
     return -1;
 }
 
+/**
+ * Simule un combat entre deux joueurs sur un jeu
+ */
 void simulerCombat(BaseDeDonnees *bdd, char *nomJeu)
 {
     for (int i = 0; i < bdd->nbJeux; i++)
@@ -100,6 +119,9 @@ void simulerCombat(BaseDeDonnees *bdd, char *nomJeu)
     printf("Jeu non trouvé\n");
 }
 
+/**
+ * Lance un jeu et affiche le résultat
+ */
 void lancerJeu(BaseDeDonnees *bdd, char *nomJeu)
 {
     for (int i = 0; i < bdd->nbJeux; i++)

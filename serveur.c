@@ -1,5 +1,9 @@
 #include "bdd.h"
 
+/**
+ * Fonction exécutée par les threads
+ * Elle exécute la demande correspondante
+ */
 void *fonctionIntermediaireThread(void *arg)
 {
     DemandeToThread *request = (DemandeToThread *)arg;
@@ -36,6 +40,11 @@ void *fonctionIntermediaireThread(void *arg)
     pthread_exit(returnValue);
 }
 
+/**
+ * Exécute une demande
+ * Si la demande est bloquante, la fonction attend avec pthread_join puis affiche le résultat
+ * Sinon, elle augmente le nombre de threads en cours d'exécution qui ne sont pas bloquants
+ */
 void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demandeOp, Threads *threadStruct)
 {
     DemandeToThread *demandeForThread = (DemandeToThread *)malloc(sizeof(DemandeToThread));
@@ -103,6 +112,11 @@ void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demandeOp, Threads *th
     }
 }
 
+/**
+ * Fonction main
+ * Elle crée des demandes et les exécute
+ * Elle attend ensuite la fin des threads non bloquants
+ */
 int main()
 {
     BaseDeDonnees bdd = {0};
