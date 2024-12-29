@@ -15,19 +15,19 @@
 #define COMBAT 5
 #define LANCE 6
 
-typedef struct
+typedef struct Jeu
 {
     char nomJeu[25];
     char *code; // NULL si le jeu n’a pas encore été téléchargé
 } Jeu;
 
-typedef struct
+typedef struct BaseDeDonnees
 {
     Jeu tabJeu[100];
     int nbJeux;
 } BaseDeDonnees;
 
-typedef struct
+typedef struct DemandeOperation
 {
     int codeOp; // Code de l’opération// 1 : test, 2 : ajout ...
     char nomJeu[25];

@@ -1,5 +1,8 @@
 #include "bdd.h"
 
+/**
+ * Fonction qui exécute une demande en fonction de son code d'opération
+ */
 void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demande)
 {
     switch (demande->codeOp)
@@ -28,6 +31,9 @@ void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demande)
     }
 }
 
+/**
+ * Fonction principale qui teste les différentes opérations
+ */
 int main()
 {
     BaseDeDonnees bdd = {0};
