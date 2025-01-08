@@ -1,72 +1,63 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
 #include "bdd.h"
 
-void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
-{
-    mkfifo(fifoPath, 0666);
-    int fdRead = open(fifoPath, O_RDONLY);
-    for (int i = 0; i < bdd->nbJeux; i++)
-    {
-        size_t size;
-        read(fdRead, bdd->tabJeu[i].nomJeu, 25);
-        read(fdRead, &size, sizeof(size_t));
-        bdd->tabJeu[i].code = malloc((size) * sizeof(char));
-        for (size_t j = 0; j < size; j++)
-        {
-            read(fdRead, &bdd->tabJeu[i].code[j], 1);
-        }
-    }
-    close(fdRead);
+#define PORT 8086 // Port pour le serveur de lancement de jeu
+
+void handle_lance_request(DemandeOperation op, BaseDeDonnees *bdd) {
+    lancerJeu(bdd, op.nomJeu);
 }
 
-void lancerJeu(BaseDeDonnees *bdd, char *nomJeu)
-{
-    for (int i = 0; i < bdd->nbJeux; i++)
-    {
-        if (strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0)
-        {
-            printf("\033[1;33mLancement du jeu %s\033[0m\n", nomJeu);
-            scanf("%*c");
-            srand(time(NULL));
-            if (rand() % 2 == 0)
-            {
-                printf("\033[1;32mVous avez gagné\033[0m\n");
-            }
-            else
-            {
-                printf("\033[1;32mLe serveur a gagné\033[0m\n");
-            }
-            return;
-        }
-    }
-    printf("\033[1;31mJeu non trouvé\033[0m\n");
-}
+int main() {
+    int server_socket, client_socket;
+    struct sockaddr_in server_addr, client_addr;
+    socklen_t client_addr_len = sizeof(client_addr);
 
-int main(int argc, char *argv[])
-{
-    if (argc != 3)
-    {
-        printf("Usage : %s nbDeJeux nomJeu\n", argv[0]);
-        return -1;
-    }
-    BaseDeDonnees bdd;
-    if (bdd.tabJeu == NULL)
-    {
-        perror("malloc error");
+    server_socket = socket(AF_INET, SOCK_STREAM, 0);
+    if (server_socket == -1) {
+        perror("Socket creation failed");
         exit(EXIT_FAILURE);
     }
-    bdd.nbJeux = atoi(argv[1]);
-    char fifoPath[50];
-    sprintf(fifoPath, "./files/fifoLaunch%s", argv[2]);
 
-    readFromServeur(&bdd, fifoPath);
-    lancerJeu(&bdd, argv[2]);
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_port = htons(PORT);
+    server_addr.sin_addr.s_addr = INADDR_ANY;
 
-    for (int i = 0; i < bdd.nbJeux; i++)
-    {
-        free(bdd.tabJeu[i].code);
+    if (bind(server_socket, (struct sockaddr *)&server_addr, sizeof(server_addr)) < 0) {
+        perror("Bind failed");
+        close(server_socket);
+        exit(EXIT_FAILURE);
     }
 
-    unlink(fifoPath);
+    if (listen(server_socket, 3) < 0) {
+        perror("Listen failed");
+        close(server_socket);
+        exit(EXIT_FAILURE);
+    }
 
+    BaseDeDonnees bdd;
+    bdd.nbJeux = 0;
+
+    while (1) {
+        client_socket = accept(server_socket, (struct sockaddr *)&client_addr, &client_addr_len);
+        if (client_socket < 0) {
+            perror("Accept failed");
+            close(server_socket);
+            exit(EXIT_FAILURE);
+        }
+
+        DemandeOperation op;
+        read(client_socket, &op, sizeof(op));
+
+        handle_lance_request(op, &bdd);
+
+        close(client_socket);
+    }
+
+    close(server_socket);
     return 0;
 }
