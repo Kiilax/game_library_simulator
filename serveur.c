@@ -38,16 +38,18 @@ int main()
 {
     BaseDeDonnees bdd = {0};
 
-    DemandeOperation exist = {1, "Echec", "http://echecetmat.com", 1};
-    DemandeOperation ajoutGo = {AJOUT, "Go", "http:goettic.com", 1};
-    DemandeOperation ajoutOthello = {3, "Othello", "http:oterleau.com", 1};
-    DemandeOperation fight = {5, "Echec", "", 0};
-    DemandeOperation afficheJeu = {2, "Go", "", 1};
-    DemandeOperation lanceJeu = {6, "Othello", "", 0};
+    DemandeOperation exist = {EXISTE, "Echec", "http://echecetmat.com", BLOC};
+    DemandeOperation ajoutGo = {AJOUT, "Go", "http:goettic.com", BLOC};
+    DemandeOperation ajoutOthello = {AJOUT, "Othello", "http:oterleau.com", BLOC};
+    DemandeOperation supprGo = {SUPPR, "Go", "", BLOC};
+    DemandeOperation fight = {COMBAT, "Othello", "", NON_BLOC};
+    DemandeOperation afficheJeu = {NBRE, "", "", BLOC};
+    DemandeOperation lanceJeu = {LANCE, "Othello", "", NON_BLOC};
 
     executeDemande(&bdd, &exist);
     executeDemande(&bdd, &ajoutGo);
     executeDemande(&bdd, &ajoutOthello);
+    executeDemande(&bdd, &supprGo);
     executeDemande(&bdd, &fight);
     executeDemande(&bdd, &afficheJeu);
     executeDemande(&bdd, &lanceJeu);
