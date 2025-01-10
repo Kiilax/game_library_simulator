@@ -10,9 +10,11 @@ int chercheJeu(BaseDeDonnees *bdd, char *nomJeu)
     {
         if (strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0)
         {
+            printf("Jeu %s trouvé\n", nomJeu);
             return 0;
         }
     }
+    printf("Jeu non trouvé\n");
     return -1;
 }
 
@@ -26,7 +28,7 @@ int afficheNbJeuxTelecharges(BaseDeDonnees *bdd)
     sleep(1);
     for (int i = 0; i < bdd->nbJeux; i++)
     {
-        printf("Jeu n°%d : %s\n", i, bdd->tabJeu[i].nomJeu);
+        printf("Jeu n°%d : %10s | %5ld Mio <- TAILLE \n", i, bdd->tabJeu[i].nomJeu, strlen(bdd->tabJeu[i].code));
         if (bdd->tabJeu[i].code != NULL)
         {
             nbJeuxTelecharges++;
@@ -34,9 +36,10 @@ int afficheNbJeuxTelecharges(BaseDeDonnees *bdd)
     }
     if (nbJeuxTelecharges == 0)
     {
+        printf("Aucun jeu disponible\n");
         return -1;
     }
-    return nbJeuxTelecharges;
+    return bdd->nbJeux;
 }
 
 /**
@@ -52,20 +55,27 @@ int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
 
         strcpy(bdd->tabJeu[bdd->nbJeux].nomJeu, nomJeu); // Copie du nom du jeu
 
-        bdd->tabJeu[bdd->nbJeux].code = malloc(taille * sizeof(char));
+        bdd->tabJeu[bdd->nbJeux].code = malloc((taille + 1) * sizeof(char));
 
         for (int i = 0; i < taille; i++)
         {
-            bdd->tabJeu[bdd->nbJeux].code[i] = 's'; // Allocation de la mémoire pour le code
+            bdd->tabJeu[bdd->nbJeux].code[i] = '*'; // Allocation de la mémoire pour le code
+        }
+        bdd->tabJeu[bdd->nbJeux].code[taille] = '\0';
+        if (bdd->tabJeu[bdd->nbJeux].code == NULL)
+        {
+            printf("Erreur d'allocation de mémoire\n");
+            return -1;
         }
         bdd->nbJeux++;
 
-        printf("Téléchargement du jeu %s en cours...\n", nomJeu);
+        printf("\033[1;33mTéléchargement du jeu %s en cours...\033[0m\n", nomJeu);
         sleep(1); // Temps de téléchargement
-        printf("Téléchargement de %s terminé\n", nomJeu);
+        printf("\033[1;32mTéléchargement de %s terminé\033[0m\n", nomJeu);
 
         return taille;
     }
+    printf("\033[1;31mNombre maximum de jeux atteint\033[0m\n");
     return -1;
 }
 
@@ -73,23 +83,26 @@ int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
  * Supprime un jeu de la base de données et retourne la taille du jeu supprimé
  * Retourne -1 si le jeu n'est pas trouvé
  */
-int supprimerJeu(BaseDeDonnees *bdd, char *nomJeu)
+size_t supprimerJeu(BaseDeDonnees *bdd, char *nomJeu)
 {
     for (int i = 0; i < bdd->nbJeux; i++)
     {
         if (strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0)
         {
-            sleep(2);
-            int taille = strlen(bdd->tabJeu[i].code);
+            size_t taille = strlen(bdd->tabJeu[i].code);
+            printf("\033[1;33mSuppression du jeu %s de taille %ld\033[0m\n", nomJeu, taille);
             free(bdd->tabJeu[i].code); // Libération de la mémoire
             for (int j = i; j < bdd->nbJeux - 1; j++)
             {
                 bdd->tabJeu[j] = bdd->tabJeu[j + 1]; // Décalage des jeux
             }
             bdd->nbJeux--;
+            sleep(2);
+            printf("\033[1;32mJeu %s supprimé\033[0m\n", nomJeu);
             return taille;
         }
     }
+    printf("\033[1;31mJeu non trouvé\033[0m\n");
     return -1;
 }
 
@@ -102,21 +115,21 @@ void simulerCombat(BaseDeDonnees *bdd, char *nomJeu)
     {
         if (strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0)
         {
-            printf("Combat en cours...\n");
+            printf("\033[1;33mCombat en cours...\033[0m\n");
             sleep(3);
             srand(time(NULL));
             if (rand() % 2 == 0)
             {
-                printf("Joueur 1 a gagné\n");
+                printf("\033[1;32mJoueur 1 a gagné\033[0m\n");
             }
             else
             {
-                printf("Joueur 2 a gagné\n");
+                printf("\033[1;32mJoueur 2 a gagné\033[0m\n");
             }
             return;
         }
     }
-    printf("Jeu non trouvé\n");
+    printf("\033[1;31mJeu non trouvé\033[0m\n");
 }
 
 /**
@@ -128,19 +141,19 @@ void lancerJeu(BaseDeDonnees *bdd, char *nomJeu)
     {
         if (strcmp(nomJeu, bdd->tabJeu[i].nomJeu) == 0)
         {
-            printf("Lancement du jeu %s\n", nomJeu);
+            printf("\033[1;33mLancement du jeu %s\033[0m\n", nomJeu);
             scanf("%*c");
             srand(time(NULL));
             if (rand() % 2 == 0)
             {
-                printf("Vous avez gagné\n");
+                printf("\033[1;32mVous avez gagné\033[0m\n");
             }
             else
             {
-                printf("Le serveur a gagné\n");
+                printf("\033[1;32mLe serveur a gagné\033[0m\n");
             }
             return;
         }
     }
-    printf("Jeu non trouvé\n");
+    printf("\033[1;31mJeu non trouvé\033[0m\n");
 }

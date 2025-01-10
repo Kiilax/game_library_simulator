@@ -1,4 +1,5 @@
 #include "bdd.h"
+#include "serveur.h"
 
 /**
  * Fonction exécutée par les threads
@@ -65,42 +66,20 @@ void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demandeOp, Threads *th
         {
             if (!*returnedValue)
             {
-                printf("Jeu trouvé\n");
-            }
-            else
-            {
-                printf("Jeu non trouvé\n");
+                // printf("Jeu trouvé\n");
             }
         }
         else if (demandeOp->codeOp == NBRE)
         {
-            if (*returnedValue == -1)
-            {
-                printf("Aucun jeu disponible\n");
-            }
-            printf("Nombre de jeux : %d\n", *returnedValue);
+            // printf("Nombre de jeux : %d\n", *returnedValue);
         }
         else if (demandeOp->codeOp == AJOUT)
         {
-            if (*returnedValue == -1)
-            {
-                printf("Base de données pleine\n");
-            }
-            else
-            {
-                printf("Taille du jeu ajouté : %d Mio\n", *returnedValue);
-            }
+            // printf("Taille du jeu ajouté : %d Mio\n", *returnedValue);
         }
         else if (demandeOp->codeOp == SUPPR)
         {
-            if (*returnedValue == -1)
-            {
-                printf("Jeu non trouvé\n");
-            }
-            else
-            {
-                printf("Jeu supprimé, sa taille était de : %d Mio\n", *returnedValue);
-            }
+            // printf("Jeu supprimé, sa taille était de : %d Mio\n", *returnedValue);
         }
         free(demandeForThread);
         free(returnedValue);
@@ -110,6 +89,49 @@ void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demandeOp, Threads *th
         pthread_create(&threadStruct->thTab[threadStruct->nbTh], NULL, fonctionIntermediaireThread, demandeForThread);
         threadStruct->nbTh++;
     }
+}
+
+int createSocketServer()
+{
+    int status;
+    struct addrinfo addr;
+    struct addrinfo *result;
+
+    memset(&addr, 0, sizeof(addr));
+    addr.ai_family = AF_INET;
+    addr.ai_flags = AI_PASSIVE;
+    addr.ai_socktype = SOCK_STREAM;
+
+    printf("\033[1;34mGetting address info\033[0m\n");
+    if ((status = getaddrinfo(NULL, PORT, &addr, &result)) != 0)
+    {
+        fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(status));
+        exit(EXIT_FAILURE);
+    }
+
+    printf("\033[1;34mCreating socket\033[0m\n");
+    int sock = socket(result->ai_family, result->ai_socktype, result->ai_protocol);
+    if (sock == -1)
+    {
+        printf("fuck");
+    }
+
+    printf("\033[1;34mBinding to the port %s\033[0m\n", PORT);
+    int s = bind(sock, result->ai_addr, result->ai_addrlen);
+    if (s == -1)
+    {
+        perror("[-] Port already used by another service");
+        exit(0);
+    }
+    return sock;
+}
+
+int createConnection(int sock)
+{
+    struct sockaddr_storage client;
+    socklen_t addr_size = sizeof(client);
+
+    return accept(sock, (struct sockaddr *)&client, &addr_size);
 }
 
 /**
@@ -122,19 +144,36 @@ int main()
     BaseDeDonnees bdd = {0};
     Threads threadStruct = {0};
 
-    DemandeOperation exist = {EXISTE, "Echec", "http://echecetmat.com", BLOC};
-    DemandeOperation ajoutGo = {AJOUT, "Go", "http:goettic.com", BLOC};
-    DemandeOperation ajoutOthello = {AJOUT, "Othello", "http:oterleau.com", BLOC};
-    DemandeOperation fight = {COMBAT, "Go", "", NOBLOC};
-    DemandeOperation afficheJeu = {NBRE, "Go", "", BLOC};
-    DemandeOperation lanceJeu = {LANCE, "Othello", "", NOBLOC};
+    while (threadStruct.nbTh > 0)
+    {
+        int *returnedValue;
+        pthread_join(threadStruct.thTab[--threadStruct.nbTh], (void **)&returnedValue);
+        free(returnedValue);
+    }
+    for (int i = 0; i < bdd.nbJeux; i++)
+    {
+        free(bdd.tabJeu[i].code);
+    }
 
-    executeDemande(&bdd, &exist, &threadStruct);
-    executeDemande(&bdd, &ajoutGo, &threadStruct);
-    executeDemande(&bdd, &ajoutOthello, &threadStruct);
-    executeDemande(&bdd, &afficheJeu, &threadStruct);
-    executeDemande(&bdd, &fight, &threadStruct);
-    executeDemande(&bdd, &lanceJeu, &threadStruct);
+    int sock = createSocketServer();
+
+    printf("\033[1;34mListening\033[0m\n");
+    listen(sock, 1);
+
+    int client = createConnection(sock);
+
+    size_t nbDemandes = 0;
+    recv(client, &nbDemandes, sizeof(size_t), 0);
+
+    for (int i = 0; i < nbDemandes; i++)
+    {
+        DemandeOperation demande;
+        recv(client, &demande, sizeof(DemandeOperation), 0);
+        executeDemande(&bdd, &demande, &threadStruct);
+    }
+
+    close(client);
+    close(sock);
 
     while (threadStruct.nbTh > 0)
     {

@@ -1,25 +1,32 @@
 CC = gcc
-CFLAGS = -Wall
+CFLAGS = -Wall -g
 OBJ_DIR = obj
 BIN_DIR = bin
-SRC = serveur.c bdd.c
-OBJ = $(OBJ_DIR)/serveur.o $(OBJ_DIR)/bdd.o
-EXEC = $(BIN_DIR)/serveur
 
-.PHONY: all clean clean_obj
+all: $(BIN_DIR)/serveur $(BIN_DIR)/client
 
-all: $(EXEC)
+$(OBJ_DIR)/serveur.o: serveur.c bdd.h serveur.h
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c serveur.c -o $@
 
-$(EXEC): $(OBJ)
-	mkdir -p $(BIN_DIR)
-	$(CC) $(OBJ) -o $(EXEC)
+$(OBJ_DIR)/bdd.o: bdd.c bdd.h
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c bdd.c -o $@
 
-$(OBJ_DIR)/%.o: %.c
-	mkdir -p $(OBJ_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
+$(BIN_DIR)/serveur: $(OBJ_DIR)/serveur.o $(OBJ_DIR)/bdd.o
+	@mkdir -p $(BIN_DIR)
+	$(CC) $(CFLAGS) $^ -o $@
+
+$(OBJ_DIR)/client.o: client.c bdd.h client.h
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c client.c -o $@
+
+$(BIN_DIR)/client: $(OBJ_DIR)/client.o
+	@mkdir -p $(BIN_DIR)
+	$(CC) $(CFLAGS) $^ -o $@
 
 clean:
-	rm -f $(OBJ) $(EXEC)
+	rm -rf $(OBJ_DIR) $(BIN_DIR)
 
 clean_obj:
-	rm -f $(OBJ)
+	rm -rf $(OBJ_DIR)
