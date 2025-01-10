@@ -15,6 +15,9 @@
 #define COMBAT 5
 #define LANCE 6
 
+#define BLOC 1
+#define NON_BLOC 0
+
 typedef struct Jeu
 {
     char nomJeu[25];
