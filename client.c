@@ -51,6 +51,7 @@ int main(int argc, char *argv[])
     DemandeOperation lanceJeu = {LANCE, "Othello", "", NOBLOC};
 
     char resDemande[1024];
+    memset(resDemande, 0, 1024);
 
     send(sock, &exist, sizeof(DemandeOperation), 0);
     recv(sock, resDemande, 1024, 0);

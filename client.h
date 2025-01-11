@@ -16,7 +16,7 @@
 #include <netdb.h>
 #include <arpa/inet.h>
 
-#define PORT "6001"
+#define PORT "6000"
 
 int createSocketClient();
 
