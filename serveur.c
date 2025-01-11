@@ -46,7 +46,7 @@ void *fonctionIntermediaireThread(void *arg)
  * Si la demande est bloquante, la fonction attend avec pthread_join puis affiche le résultat
  * Sinon, elle augmente le nombre de threads en cours d'exécution qui ne sont pas bloquants
  */
-void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demandeOp, Threads *threadStruct)
+void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demandeOp, Threads *threadStruct, int client)
 {
     DemandeToThread *demandeForThread = (DemandeToThread *)malloc(sizeof(DemandeToThread));
 
@@ -58,6 +58,7 @@ void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demandeOp, Threads *th
     if (demandeOp->flag == BLOC)
     {
         int *returnedValue;
+        char buffer[1024];
         pthread_t th = 0;
         pthread_create(&th, NULL, fonctionIntermediaireThread, demandeForThread);
         pthread_join(th, (void **)&returnedValue);
@@ -66,21 +67,26 @@ void executeDemande(BaseDeDonnees *bdd, DemandeOperation *demandeOp, Threads *th
         {
             if (!*returnedValue)
             {
-                // printf("Jeu trouvé\n");
+                sprintf(buffer, "Le jeu %s existe", demandeOp->nomJeu);
+            }
+            else
+            {
+                sprintf(buffer, "Le jeu %s n'existe pas", demandeOp->nomJeu);
             }
         }
         else if (demandeOp->codeOp == NBRE)
         {
-            // printf("Nombre de jeux : %d\n", *returnedValue);
+            sprintf(buffer, "Il y a %d jeux téléchargés", *returnedValue);
         }
         else if (demandeOp->codeOp == AJOUT)
         {
-            // printf("Taille du jeu ajouté : %d Mio\n", *returnedValue);
+            sprintf(buffer, "Le jeu %s a été ajouté", demandeOp->nomJeu);
         }
         else if (demandeOp->codeOp == SUPPR)
         {
-            // printf("Jeu supprimé, sa taille était de : %d Mio\n", *returnedValue);
+            sprintf(buffer, "Le jeu %s a été supprimé", demandeOp->nomJeu);
         }
+        send(client, buffer, strlen(buffer), 0);
         free(demandeForThread);
         free(returnedValue);
     }
@@ -169,7 +175,7 @@ int main()
     {
         DemandeOperation demande;
         recv(client, &demande, sizeof(DemandeOperation), 0);
-        executeDemande(&bdd, &demande, &threadStruct);
+        executeDemande(&bdd, &demande, &threadStruct, client);
     }
 
     while (threadStruct.nbTh > 0)

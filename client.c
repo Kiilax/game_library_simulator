@@ -16,20 +16,20 @@ int createSocketClient()
     addr.ai_flags = AI_PASSIVE;
     addr.ai_socktype = SOCK_STREAM;
 
-    printf("Obtention des informations d'adresse...\n");
+    printf("\033[1;34mObtention des informations d'adresse...\033[0m\n");
     if ((status = getaddrinfo("localhost", PORT, &addr, &result)) != 0)
     {
         fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(status));
         exit(EXIT_FAILURE);
     }
 
-    printf("Création du socket...\n");
+    printf("\033[1;34mCréation du socket...\033[0m\n");
     int sock = socket(result->ai_family, result->ai_socktype, result->ai_protocol);
 
-    printf("Liaison au port %s...\n", PORT);
+    printf("\033[1;34mLiaison au port %s...\033[0m\n", PORT);
     bind(sock, result->ai_addr, result->ai_addrlen);
 
-    printf("Connexion au serveur...\n");
+    printf("\033[1;34monnexion au serveur...\033[0m\n");
     connect(sock, result->ai_addr, result->ai_addrlen);
 
     return sock;
@@ -40,7 +40,7 @@ int main(int argc, char *argv[])
     int sock = createSocketClient();
     size_t nbDemandes = 6;
 
-    printf("Envoi du nombre de demandes au serveur...\n");
+    printf("\033[1;34mEnvoi du nombre de demandes au serveur...\033[0m\n");
     send(sock, &nbDemandes, sizeof(size_t), 0);
 
     DemandeOperation exist = {EXISTE, "Echec", "http://echecetmat.com", BLOC};
@@ -50,14 +50,31 @@ int main(int argc, char *argv[])
     DemandeOperation afficheJeu = {NBRE, "Go", "", BLOC};
     DemandeOperation lanceJeu = {LANCE, "Othello", "", NOBLOC};
 
+    char resDemande[1024];
+
     send(sock, &exist, sizeof(DemandeOperation), 0);
+    recv(sock, resDemande, 1024, 0);
+    printf("Message du serveur : %s\n", resDemande);
+
+    memset(resDemande, 0, 1024);
     send(sock, &ajoutGo, sizeof(DemandeOperation), 0);
+    recv(sock, resDemande, 1024, 0);
+    printf("Message du serveur : %s\n", resDemande);
+
+    memset(resDemande, 0, 1024);
     send(sock, &ajoutOthello, sizeof(DemandeOperation), 0);
+    recv(sock, resDemande, 1024, 0);
+    printf("Message du serveur : %s\n", resDemande);
+
+    memset(resDemande, 0, 1024);
     send(sock, &afficheJeu, sizeof(DemandeOperation), 0);
+    recv(sock, resDemande, 1024, 0);
+    printf("Message du serveur : %s\n", resDemande);
+
     send(sock, &fight, sizeof(DemandeOperation), 0);
     send(sock, &lanceJeu, sizeof(DemandeOperation), 0);
 
-    printf("Demandes envoyées. Attente de la réponse du serveur...\n");
+    printf("\033[1;34mDemandes envoyées. Attente des dernières opérations non-bloquantes...\033[0m\n");
 
     char buffer[1024];
     recv(sock, buffer, 1024, 0);
