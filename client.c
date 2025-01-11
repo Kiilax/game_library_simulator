@@ -16,20 +16,20 @@ int createSocketClient()
     addr.ai_flags = AI_PASSIVE;
     addr.ai_socktype = SOCK_STREAM;
 
-    printf("Getting address info\n");
+    printf("Obtention des informations d'adresse...\n");
     if ((status = getaddrinfo("localhost", PORT, &addr, &result)) != 0)
     {
         fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(status));
         exit(EXIT_FAILURE);
     }
 
-    printf("Creating socket\n");
+    printf("Création du socket...\n");
     int sock = socket(result->ai_family, result->ai_socktype, result->ai_protocol);
 
-    printf("Binding to the port %s\n", PORT);
+    printf("Liaison au port %s...\n", PORT);
     bind(sock, result->ai_addr, result->ai_addrlen);
 
-    printf("Connecting to the port %s\n", PORT);
+    printf("Connexion au serveur...\n");
     connect(sock, result->ai_addr, result->ai_addrlen);
 
     return sock;
@@ -40,6 +40,7 @@ int main(int argc, char *argv[])
     int sock = createSocketClient();
     size_t nbDemandes = 6;
 
+    printf("Envoi du nombre de demandes au serveur...\n");
     send(sock, &nbDemandes, sizeof(size_t), 0);
 
     DemandeOperation exist = {EXISTE, "Echec", "http://echecetmat.com", BLOC};
@@ -56,6 +57,11 @@ int main(int argc, char *argv[])
     send(sock, &fight, sizeof(DemandeOperation), 0);
     send(sock, &lanceJeu, sizeof(DemandeOperation), 0);
 
+    printf("Demandes envoyées. Attente de la réponse du serveur...\n");
+
+    char buffer[1024];
+    recv(sock, buffer, 1024, 0);
+    printf("Message final du serveur : %s\n", buffer);
     close(sock);
 
     return 0;

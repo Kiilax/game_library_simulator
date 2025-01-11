@@ -172,15 +172,19 @@ int main()
         executeDemande(&bdd, &demande, &threadStruct);
     }
 
-    close(client);
-    close(sock);
-
     while (threadStruct.nbTh > 0)
     {
         int *returnedValue;
         pthread_join(threadStruct.thTab[--threadStruct.nbTh], (void **)&returnedValue);
         free(returnedValue);
     }
+
+    char *message = "Toutes les demandes ont été traitées";
+    send(client, message, strlen(message), 0);
+
+    close(client);
+    close(sock);
+
     for (int i = 0; i < bdd.nbJeux; i++)
     {
         free(bdd.tabJeu[i].code);
