@@ -108,21 +108,21 @@ int createSocketServer()
     addr.ai_flags = AI_PASSIVE;
     addr.ai_socktype = SOCK_STREAM;
 
-    printf("\033[1;34mGetting address info\033[0m\n");
+    printf("\033[1;34mObtention des informations d'adresse...\033[0m\n");
     if ((status = getaddrinfo(NULL, PORT, &addr, &result)) != 0)
     {
         fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(status));
         exit(EXIT_FAILURE);
     }
 
-    printf("\033[1;34mCreating socket\033[0m\n");
+    printf("\033[1;34mCréation du socket...\033[0m\n");
     int sock = socket(result->ai_family, result->ai_socktype, result->ai_protocol);
     if (sock == -1)
     {
         printf("fuck");
     }
 
-    printf("\033[1;34mBinding to the port %s\033[0m\n", PORT);
+    printf("\033[1;34mLiaison au port %s...\033[0m\n", PORT);
     int s = bind(sock, result->ai_addr, result->ai_addrlen);
     if (s == -1)
     {
@@ -150,20 +150,9 @@ int main()
     BaseDeDonnees bdd = {0};
     Threads threadStruct = {0};
 
-    while (threadStruct.nbTh > 0)
-    {
-        int *returnedValue;
-        pthread_join(threadStruct.thTab[--threadStruct.nbTh], (void **)&returnedValue);
-        free(returnedValue);
-    }
-    for (int i = 0; i < bdd.nbJeux; i++)
-    {
-        free(bdd.tabJeu[i].code);
-    }
-
     int sock = createSocketServer();
 
-    printf("\033[1;34mListening\033[0m\n");
+    printf("\033[1;34mEn écoute\033[0m\n");
     listen(sock, 1);
 
     int client = createConnection(sock);

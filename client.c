@@ -29,7 +29,7 @@ int createSocketClient()
     printf("\033[1;34mLiaison au port %s...\033[0m\n", PORT);
     bind(sock, result->ai_addr, result->ai_addrlen);
 
-    printf("\033[1;34monnexion au serveur...\033[0m\n");
+    printf("\033[1;34mConnexion au serveur...\033[0m\n");
     connect(sock, result->ai_addr, result->ai_addrlen);
 
     return sock;
