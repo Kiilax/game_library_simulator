@@ -41,76 +41,123 @@ void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
     close(fdRead);
 }
 
+
+
 /**
  * Fonction qui ajoute un jeu à la base de données
  * Retourne la taille du code du jeu ajouté
  */
-int ajouterJeu(BaseDeDonnees *bdd, char *nomJeu, char *adresse)
+int ajouterJeu(char *nomJeu, char *adresse, int nbJeux)
 {
-    if (bdd->nbJeux < 100)
+
+    BaseDeDonnees bdd ={.nbJeux = nbJeux};
+    char fifoPath[50];
+    sprintf(fifoPath, "./files/fifoAdd%s", nomJeu);
+    readFromServeur(&bdd, fifoPath);
+    if (bdd.nbJeux < 100)
     {
         srand(time(NULL));
         int taille = rand() % 1001;
 
-        strcpy(bdd->tabJeu[bdd->nbJeux].nomJeu, nomJeu); // Copie du nom du jeu
+        strcpy(bdd.tabJeu[bdd.nbJeux].nomJeu, nomJeu); // Copie du nom du jeu
 
-        bdd->tabJeu[bdd->nbJeux].code = malloc((taille + 1) * sizeof(char));
+        bdd.tabJeu[bdd.nbJeux].code = malloc((taille + 1) * sizeof(char));
 
         for (int i = 0; i < taille; i++)
         {
-            bdd->tabJeu[bdd->nbJeux].code[i] = '*'; // Allocation de la mémoire pour le code
+            bdd.tabJeu[bdd.nbJeux].code[i] = '*'; // Allocation de la mémoire pour le code
         }
-        bdd->tabJeu[bdd->nbJeux].code[taille] = '\0';
-        if (bdd->tabJeu[bdd->nbJeux].code == NULL)
+        bdd.tabJeu[bdd.nbJeux].code[taille] = '\0';
+        if (bdd.tabJeu[bdd.nbJeux].code == NULL)
         {
             printf("Erreur d'allocation de mémoire\n");
             return -1;
         }
-        bdd->nbJeux++;
+        bdd.nbJeux++;
 
         printf("\033[1;33mTéléchargement du jeu %s en cours...\033[0m\n", nomJeu);
         sleep(1); // Temps de téléchargement
         printf("\033[1;32mTéléchargement de %s terminé\033[0m\n", nomJeu);
-
+        writeToServeur(&bdd, fifoPath);
         return taille;
     }
     printf("\033[1;31mNombre maximum de jeux atteint\033[0m\n");
     return -1;
 }
 
+void handler(int signal) {
+    if (signal == SIGUSR1) {
+        mkfifo("./files/fifoArgAjo", 0666);
+        int fdRead = open("./files/fifoArgAjo", O_RDONLY);
+        if (fdRead == -1) {
+            perror("Erreur d'ouverture de la FIFO");
+            exit(EXIT_FAILURE);
+        }
+
+        char nom[26];
+        char param[201];
+        char nbJeux[4];
+        
+
+        ssize_t bytesRead = read(fdRead, &nom, 25);
+        if (bytesRead == -1) {
+            perror("Erreur de lecture");
+            exit(EXIT_FAILURE);
+        }
+        nom[bytesRead] = '\0';  // Assurez-vous que la chaîne est bien terminée
+        
+        bytesRead = read(fdRead, &param, 25);
+        if (bytesRead == -1) {
+            perror("Erreur de lecture");
+            exit(EXIT_FAILURE);
+        }
+        param[bytesRead] = '\0'; 
+        bytesRead = read(fdRead, &nbJeux, 3);
+        if (bytesRead == -1) {
+            perror("Erreur de lecture");
+            exit(EXIT_FAILURE);
+        }
+        nbJeux[bytesRead] = '\0';
+        int nbJeuxInt = atoi(nbJeux);
+        printf("Taille du jeu : %d\n", ajouterJeu(nom, param,nbJeuxInt));
+        close(fdRead);
+    }
+}
 /**
  * Fonction principale qui ajoute un jeu à la base de données
  * Usage : ./ajoutJeuServeur nbDeJeux nomNouveauJeu codeNouveauJeu
  */
 int main(int argc, char *argv[])
 {
-    if (argc != 4)
-    {
-        printf("Usage : %s nbDeJeux nomNouveauJeu codeNouveauJeu\n", argv[0]);
-        return -1;
-    }
+     // Initialiser le gestionnaire de signal
+    struct sigaction sa;
+    sa.sa_handler = handler;
+    sigaction(SIGUSR1, &sa, NULL);
 
-    BaseDeDonnees bdd;
-    if (bdd.tabJeu == NULL)
-    {
-        perror("malloc error");
-        exit(EXIT_FAILURE);
-    }
-    bdd.nbJeux = atoi(argv[1]);
-    char *nomNouvJeu = argv[2];
-    char *codeNouvJeu = argv[3];
-    char fifoPath[50];
-    sprintf(fifoPath, "./files/fifoAdd%s", nomNouvJeu);
-
-    readFromServeur(&bdd, fifoPath);
-    printf("Taille du jeu : %d\n", ajouterJeu(&bdd, nomNouvJeu, codeNouvJeu));
-    writeToServeur(&bdd, fifoPath);
-
-    for (int i = 0; i < bdd.nbJeux; i++)
-    {
-        free(bdd.tabJeu[i].code);
-    }
-    unlink(fifoPath);
+    pause();
 
     return 0;
+
+    // if (argc != 4)
+    // {
+    //     printf("Usage : %s nbDeJeux nomNouveauJeu codeNouveauJeu\n", argv[0]);
+    //     return -1;
+    // }
+
+
+    // bdd.nbJeux = atoi(argv[1]);
+    // char *nomNouvJeu = argv[2];
+    // char *codeNouvJeu = argv[3];
+
+    // readFromServeur(&bdd, fifoPath);
+    // printf("Taille du jeu : %d\n", ajouterJeu(&bdd, nomNouvJeu, codeNouvJeu));
+    // writeToServeur(&bdd, fifoPath);
+
+    // for (int i = 0; i < bdd.nbJeux; i++)
+    // {
+    //     free(bdd.tabJeu[i].code);
+    // }
+    // unlink(fifoPath);
+
+    // return 0;
 }

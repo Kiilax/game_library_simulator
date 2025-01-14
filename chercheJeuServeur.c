@@ -40,12 +40,39 @@ int chercheJeu(BaseDeDonnees *bdd, char *nomJeu)
     return -1;
 }
 
+
+void handler(int signal)
+{
+    if(signal == SIGUSR1){
+        BaseDeDonnees bdd = {.nbJeux = 0};
+        if (bdd.tabJeu == NULL)
+    {
+        perror("malloc error");
+        exit(EXIT_FAILURE);
+    }
+
+            readFromServeur(&bdd, "./files/fifoShow");
+            //chercheJeu(&bdd);
+    }
+}
+
 /**
  * Fonction principale qui cherche un jeu dans la base de données
  * Usage : ./chercheJeuServeur nbDeJeux nomJeu
  */
 int main(int argc, char *argv[])
 {
+
+        // Initialiser le gestionnaire de signal
+    struct sigaction sa;
+    sa.sa_handler = handler;
+    sigaction(SIGUSR1, &sa, NULL);
+
+    pause();
+
+
+
+
     if (argc != 3)
     {
         printf("Usage : %s nbDeJeux nomJeu\n", argv[0]);
