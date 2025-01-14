@@ -62,13 +62,14 @@ void handler(int signal)
  */
 int main(int argc, char *argv[])
 {
-
-        // Initialiser le gestionnaire de signal
+     // Initialiser le gestionnaire de signal
     struct sigaction sa;
     sa.sa_handler = handler;
     sigaction(SIGUSR1, &sa, NULL);
 
-    pause();
+    while(1){
+        pause();
+    }
 
 
 

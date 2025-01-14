@@ -4,7 +4,6 @@
 volatile sig_atomic_t signalRecu = 0;
 
 
-
 /**
  * Fonction qui lit les données transmises par le serveur à travers un pipe dont le chemin est donné en paramètre et les stocke dans la base de données qui est en paramètre
  */
@@ -12,7 +11,7 @@ void readFromServeur(BaseDeDonnees *bdd, char *fifoPath)
 {
     mkfifo(fifoPath, 0666);
     int fdRead = open(fifoPath, O_RDONLY);
-    
+
     for (int i = 0; i < bdd->nbJeux; i++)
     {
         size_t size;
@@ -67,6 +66,8 @@ void handler(int signal)
         }
         nbJeux[bytesRead] = '\0';
         int nbJeuxInt = atoi(nbJeux);
+         char buffer[1024];
+    while (read(fdRead, buffer, sizeof(buffer)) > 0) {}
         close(fdRead);
         BaseDeDonnees bdd = {.nbJeux = nbJeuxInt};
         if (bdd.tabJeu == NULL)
@@ -91,10 +92,9 @@ int main()
     // Initialiser le gestionnaire de signal
     struct sigaction sa;
     sa.sa_handler = handler;
+
     sigaction(SIGUSR1, &sa, NULL);
-    
-    pause();
-
-
-    return 0;
+    while(1){
+        pause();
+    }
 }

@@ -95,7 +95,6 @@ void writeToServeur(BaseDeDonnees *bdd, char *fifoPath)
 void argFifo(int argc, char *argv[], char *fifoPath)
 {
     for (int i = 0; i < argc; i++) {
-    printf("Argument %d: %s\n", i, argv[i]);
 }
 
     if (mkfifo(fifoPath, 0666) == -1 && errno != EEXIST)
@@ -173,6 +172,7 @@ void callAjoutJeuServeur(BaseDeDonnees *bdd, DemandeOperation ajout)
     writeToServeur(bdd, pipe);
     readFromServeur(bdd, pipe);
     unlink(pipe);
+
 }
 
 // /**
@@ -396,9 +396,8 @@ void redirection(BaseDeDonnees *bdd, DemandeOperation operation){
     //DemandeOperation lanceJeu = {LANCE, "Othello", "", NON_BLOC};
     redirection(&bdd, ajoutGo);
     redirection(&bdd, afficheJeu);
-    //redirection(&bdd, ajoutOthello);
-    redirection(&bdd,afficheJeu);
-    //kill(pidAffiche, SIGUSR2);
+    redirection(&bdd, ajoutOthello);
+    redirection(&bdd, afficheJeu);
 
     // Attendre la fin des sous-serveurs (si nécessaire)
     int status;

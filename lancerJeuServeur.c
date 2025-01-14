@@ -48,12 +48,25 @@ void lancerJeu(BaseDeDonnees *bdd, char *nomJeu)
     printf("\033[1;31mJeu non trouvé\033[0m\n");
 }
 
+void handler(int signal){
+    
+}
 /**
  * Fonction principale qui lance un jeu
  * Usage : ./lancerJeuServeur nbDeJeux nomJeu
  */
 int main(int argc, char *argv[])
 {
+         // Initialiser le gestionnaire de signal
+    struct sigaction sa;
+    sa.sa_handler = handler;
+    sigaction(SIGUSR1, &sa, NULL);
+
+    while(1){
+        pause();
+    }
+
+
     if (argc != 3)
     {
         printf("Usage : %s nbDeJeux nomJeu\n", argv[0]);

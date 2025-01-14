@@ -134,30 +134,7 @@ int main(int argc, char *argv[])
     sa.sa_handler = handler;
     sigaction(SIGUSR1, &sa, NULL);
 
-    pause();
-
-    return 0;
-
-    // if (argc != 4)
-    // {
-    //     printf("Usage : %s nbDeJeux nomNouveauJeu codeNouveauJeu\n", argv[0]);
-    //     return -1;
-    // }
-
-
-    // bdd.nbJeux = atoi(argv[1]);
-    // char *nomNouvJeu = argv[2];
-    // char *codeNouvJeu = argv[3];
-
-    // readFromServeur(&bdd, fifoPath);
-    // printf("Taille du jeu : %d\n", ajouterJeu(&bdd, nomNouvJeu, codeNouvJeu));
-    // writeToServeur(&bdd, fifoPath);
-
-    // for (int i = 0; i < bdd.nbJeux; i++)
-    // {
-    //     free(bdd.tabJeu[i].code);
-    // }
-    // unlink(fifoPath);
-
-    // return 0;
+    while(1){
+        pause();
+    }
 }

@@ -68,12 +68,26 @@ size_t supprimerJeu(BaseDeDonnees *bdd, char *nomJeu)
     return -1;
 }
 
+void handler(int signal){
+    
+}
+
 /**
  * Fonction principale qui supprime un jeu de la base de données
  * Usage : ./supprimerJeuServeur nbJeux nomJeuSuppr
  */
 int main(int argc, char *argv[])
 {
+         // Initialiser le gestionnaire de signal
+    struct sigaction sa;
+    sa.sa_handler = handler;
+    sigaction(SIGUSR1, &sa, NULL);
+
+    while(1){
+        pause();
+    }
+
+
     if (argc != 3)
     {
         printf("Usage : %s nbJeux nomJeuSuppr\n", argv[0]);
